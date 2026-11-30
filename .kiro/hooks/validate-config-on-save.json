@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Validate bookbone.config.ts on save",
+      "trigger": "PostFileSave",
+      "description": "Asks the agent to check the saved config against the schema and the product rules.",
+      "matcher": "bookbone\\.config\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "bookbone.config.ts was saved. If a config schema exists in the repo, validate the file against it and report any errors. Also check: the time zone is a valid IANA name, the booking model is one of services, classes or tables, opening hours are valid, and no add-on is switched on without the environment variables it needs. If no schema exists yet, say so and skip the schema check."
+      }
+    }
+  ]
+}

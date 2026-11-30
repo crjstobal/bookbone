@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run core tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the core engine tests whenever a file in packages/core is saved.",
+      "matcher": "packages/core/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run packages/core",
+        "timeout": 120
+      }
+    }
+  ]
+}

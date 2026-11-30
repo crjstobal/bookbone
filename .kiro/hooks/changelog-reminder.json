@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Update CHANGELOG after each task",
+      "trigger": "PostTaskExec",
+      "description": "Reminds the agent to record user-visible changes in CHANGELOG.md when a spec task completes.",
+      "action": {
+        "type": "agent",
+        "prompt": "A task just finished. If it changed anything user-visible (features, config, commands, behavior, dependencies), add a short entry under [Unreleased] in CHANGELOG.md, grouped as Added, Changed, Fixed or Removed. If nothing user-visible changed, leave the changelog alone."
+      }
+    }
+  ]
+}
