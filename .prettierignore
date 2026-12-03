@@ -4,3 +4,5 @@ cdk.out
 coverage
 package-lock.json
 BookBone icons
+.vscode
+.kiro/specs/**/tasks.meta.json

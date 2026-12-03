@@ -12,13 +12,14 @@ Three ports bound the engine: `StoragePort` (atomic claims and idempotency recor
 
 ## Research: choosing the date/time library
 
-ADR 0007 defers the library choice to this spec with the note: *"Use one well-tested time library for zone conversion... The choice (Temporal polyfill or Luxon) is made in the core engine spec and recorded there, because of the 'no new dependency without an ADR' rule."* `tech.md` repeats the same rule: *"No new dependency without a short ADR in `docs/adr/`... Prefer the standard library."*
+ADR 0007 defers the library choice to this spec with the note: _"Use one well-tested time library for zone conversion... The choice (Temporal polyfill or Luxon) is made in the core engine spec and recorded there, because of the 'no new dependency without an ADR' rule."_ `tech.md` repeats the same rule: _"No new dependency without a short ADR in `docs/adr/`... Prefer the standard library."_
 
 This design **selects `temporal-polyfill`** and specifies the content of the ADR that must be added when this spec is implemented (see "Required follow-up ADR" below). No ADR file is created by this document — only `design.md` was requested — but the decision and its justification are recorded here so the follow-up ADR can be written directly from this section.
 
 ### Why not wait for native `Temporal`?
 
 Native `Temporal` is real but not yet safe to depend on for this project:
+
 - V8 shipped `Temporal` in Chrome 144 (2026‑01‑13), and Node.js made it enabled-by-default only in **Node 26** ([Node.js 26.0.0 release notes](https://nodejs.org/ja/blog/release/v26.0.0); [Deno 2.7 blog](https://deno.com/blog/v2.7)).
 - `.nvmrc` pins Node 22, and `package.json` declares `"engines": { "node": ">=22 <23" }`. `tech.md` pins the Node major to `.nvmrc`. Requiring Node 26 to get native `Temporal` would break the stated engine constraint and `npm run dev`'s "no accounts, nothing special needed" promise for anyone still on Node 22.
 - TypeScript already ships ambient types for it (`lib.esnext.temporal.d.ts` is present in this repo's `typescript@6.0.3`), but ambient types do not provide a runtime on Node 22.
@@ -27,21 +28,22 @@ So a runtime library is required regardless of which API shape wins; the choice 
 
 ### `temporal-polyfill` vs Luxon — the facts that matter here
 
-| Dimension | `temporal-polyfill` | Luxon |
-|---|---|---|
-| Correctness on DST gaps | `Temporal.ZonedDateTime.from(fields, { disambiguation: 'reject' })` throws `RangeError: Ambiguous offset` for a spring-forward gap, verified directly: `2026-03-29T02:30` in `Europe/Madrid` throws under `'reject'`. `'earlier'`/`'later'` give explicit, distinct disambiguation. | Verified: `DateTime.fromObject({ hour: 2, minute: 30, ... }, { zone: 'Europe/Madrid' })` on the 2026‑03‑29 gap returns `isValid: true` and silently shifts to `03:30:00+02:00`. This is a [known, accepted Luxon issue](https://github.com/moment/luxon/issues/1772): Luxon has no "reject" mode for nonexistent local times — it always resolves them, which is exactly the behavior Requirement 20 forbids. |
-| Correctness on DST overlaps | Same `from(fields, { disambiguation: 'reject' })` throws for the 2026‑10‑25 fall-back overlap; `'earlier'` and `'later'` deterministically pick each of the two instants (verified: both produce valid but distinct `epochMilliseconds`). An explicit offset (e.g. `+01:00`) selects the matching instant directly; an invalid offset (e.g. `+05:00`) throws `RangeError: Invalid TimeZone offset`. | Verified: the same ambiguous local time resolves silently (`isValid: true`) to one of the two offsets with no reject mode and no built-in way to request "the other" occurrence explicitly. |
-| Slot duration across a clock change | `zonedDateTime.add({ minutes: 60 })` on `2026-03-29T01:30[Europe/Madrid]` advances exactly 3 600 000 ms of real elapsed time (verified), matching Requirement 15.8. `hoursInDay` on the fall-back date correctly reports 25. | Luxon's `DateTime.plus({ minutes: 60 })` also operates on the instant and is DST-correct for duration arithmetic; this dimension is not the differentiator. |
-| Runtime support / bundle size | Polyfill only (native `Temporal` needs Node 26+ or very recent browsers); `temporal-polyfill@1.0.9` unpacked ≈ 1.0 MB, but the shipped ESM entry point is small — advertised and independently reported as **under 20 kB gzipped** ([npm](https://www.npmjs.com/package/temporal-polyfill), [fullcalendar/temporal-polyfill](https://github.com/fullcalendar/temporal-polyfill)) because it is written against the exact `Temporal` surface with no legacy API to carry. It also exposes a tree-shakeable `fns/*` API and a codemod (`temporal-polyfill-codemod`) to drop the polyfill later with zero rewrite risk once Node 26 is the floor. | Pure-JS, `luxon@3.7.2`, unpacked ≈ 4.5 MB (`node_modules` size measured locally); no tree-shakeable function API, and migrating off Luxon later means rewriting every call site by hand, there is no codemod. |
-| Maintenance | `temporal-polyfill` (fullcalendar org) released `1.0.9` on 2026‑11‑29 — maintained, and it is the same polyfill lineage endorsed by several Temporal proposal champions. `@js-temporal/polyfill` (the reference implementation, last published 2025‑03‑31 at `0.5.1`) is heavier (≈ 2.98 MB unpacked, pulls in `jsbi`) and effectively in maintenance mode now that the lighter polyfill exists. | Luxon `3.7.2` was published 2025‑09‑05; `@types/luxon` saw a release as recently as 2026‑09‑29, so the project is still active, but [maintainers themselves document](https://github.com/moment/luxon/blob/master/docs/validity.md) its validity model as calendar-overflow-only — it does not treat clock-change gaps as invalid by design, which is a structural limitation, not a bug that will be fixed. |
-| API shape vs. future-proofing | `Temporal.ZonedDateTime`/`Instant`/`PlainDateTime` map directly onto this spec's `Local_DateTime`, `Nonexistent_Local_Time`, and `Ambiguous_Local_Time` glossary terms. Adopting the `Temporal` *shape* now (via the polyfill) means the eventual move to native `Temporal` on Node 26 is a dependency swap, not a redesign — the `temporal-polyfill-codemod` tool exists for exactly this migration. | Luxon's `DateTime`/`Zone` model would need a translation layer if the project ever moves to native `Temporal`, since the two object models (mutable offset tracking vs. immutable `ZonedDateTime`) do not line up one-to-one. |
-| Testability with fast-check | `Temporal` objects are immutable value objects with structural `toString()`/`equals()`, which makes them trivial to use inside fast-check arbitraries and to assert equality on (no hidden internal mutable state to worry about across shrinking). | Luxon `DateTime` is also effectively immutable and workable with fast-check, but see the correctness row above — the generator for "all valid local times" cannot simply rely on Luxon's own validity flag, since it is `true` for inputs this spec must reject. |
+| Dimension                           | `temporal-polyfill`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Luxon                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Correctness on DST gaps             | `Temporal.ZonedDateTime.from(fields, { disambiguation: 'reject' })` throws `RangeError: Ambiguous offset` for a spring-forward gap, verified directly: `2026-03-29T02:30` in `Europe/Madrid` throws under `'reject'`. `'earlier'`/`'later'` give explicit, distinct disambiguation.                                                                                                                                                                                                                                                                                                                                                            | Verified: `DateTime.fromObject({ hour: 2, minute: 30, ... }, { zone: 'Europe/Madrid' })` on the 2026‑03‑29 gap returns `isValid: true` and silently shifts to `03:30:00+02:00`. This is a [known, accepted Luxon issue](https://github.com/moment/luxon/issues/1772): Luxon has no "reject" mode for nonexistent local times — it always resolves them, which is exactly the behavior Requirement 20 forbids. |
+| Correctness on DST overlaps         | Same `from(fields, { disambiguation: 'reject' })` throws for the 2026‑10‑25 fall-back overlap; `'earlier'` and `'later'` deterministically pick each of the two instants (verified: both produce valid but distinct `epochMilliseconds`). An explicit offset (e.g. `+01:00`) selects the matching instant directly; an invalid offset (e.g. `+05:00`) throws `RangeError: Invalid TimeZone offset`.                                                                                                                                                                                                                                            | Verified: the same ambiguous local time resolves silently (`isValid: true`) to one of the two offsets with no reject mode and no built-in way to request "the other" occurrence explicitly.                                                                                                                                                                                                                   |
+| Slot duration across a clock change | `zonedDateTime.add({ minutes: 60 })` on `2026-03-29T01:30[Europe/Madrid]` advances exactly 3 600 000 ms of real elapsed time (verified), matching Requirement 15.8. `hoursInDay` on the fall-back date correctly reports 25.                                                                                                                                                                                                                                                                                                                                                                                                                   | Luxon's `DateTime.plus({ minutes: 60 })` also operates on the instant and is DST-correct for duration arithmetic; this dimension is not the differentiator.                                                                                                                                                                                                                                                   |
+| Runtime support / bundle size       | Polyfill only (native `Temporal` needs Node 26+ or very recent browsers); `temporal-polyfill@1.0.9` unpacked ≈ 1.0 MB, but the shipped ESM entry point is small — advertised and independently reported as **under 20 kB gzipped** ([npm](https://www.npmjs.com/package/temporal-polyfill), [fullcalendar/temporal-polyfill](https://github.com/fullcalendar/temporal-polyfill)) because it is written against the exact `Temporal` surface with no legacy API to carry. It also exposes a tree-shakeable `fns/*` API and a codemod (`temporal-polyfill-codemod`) to drop the polyfill later with zero rewrite risk once Node 26 is the floor. | Pure-JS, `luxon@3.7.2`, unpacked ≈ 4.5 MB (`node_modules` size measured locally); no tree-shakeable function API, and migrating off Luxon later means rewriting every call site by hand, there is no codemod.                                                                                                                                                                                                 |
+| Maintenance                         | `temporal-polyfill` (fullcalendar org) released `1.0.9` on 2026‑11‑29 — maintained, and it is the same polyfill lineage endorsed by several Temporal proposal champions. `@js-temporal/polyfill` (the reference implementation, last published 2025‑03‑31 at `0.5.1`) is heavier (≈ 2.98 MB unpacked, pulls in `jsbi`) and effectively in maintenance mode now that the lighter polyfill exists.                                                                                                                                                                                                                                               | Luxon `3.7.2` was published 2025‑09‑05; `@types/luxon` saw a release as recently as 2026‑09‑29, so the project is still active, but [maintainers themselves document](https://github.com/moment/luxon/blob/master/docs/validity.md) its validity model as calendar-overflow-only — it does not treat clock-change gaps as invalid by design, which is a structural limitation, not a bug that will be fixed.  |
+| API shape vs. future-proofing       | `Temporal.ZonedDateTime`/`Instant`/`PlainDateTime` map directly onto this spec's `Local_DateTime`, `Nonexistent_Local_Time`, and `Ambiguous_Local_Time` glossary terms. Adopting the `Temporal` _shape_ now (via the polyfill) means the eventual move to native `Temporal` on Node 26 is a dependency swap, not a redesign — the `temporal-polyfill-codemod` tool exists for exactly this migration.                                                                                                                                                                                                                                          | Luxon's `DateTime`/`Zone` model would need a translation layer if the project ever moves to native `Temporal`, since the two object models (mutable offset tracking vs. immutable `ZonedDateTime`) do not line up one-to-one.                                                                                                                                                                                 |
+| Testability with fast-check         | `Temporal` objects are immutable value objects with structural `toString()`/`equals()`, which makes them trivial to use inside fast-check arbitraries and to assert equality on (no hidden internal mutable state to worry about across shrinking).                                                                                                                                                                                                                                                                                                                                                                                            | Luxon `DateTime` is also effectively immutable and workable with fast-check, but see the correctness row above — the generator for "all valid local times" cannot simply rely on Luxon's own validity flag, since it is `true` for inputs this spec must reject.                                                                                                                                              |
 
-**Decision: `temporal-polyfill`.** The deciding factor is Requirement 20 (`LOCAL_TIME_NONEXISTENT` / `LOCAL_TIME_AMBIGUOUS`): the engine must *detect and reject* exactly the inputs that Luxon is documented to silently resolve. Building that detection by hand on top of Luxon (e.g., reformatting and comparing offsets before/after) would duplicate logic that `temporal-polyfill`'s `disambiguation: 'reject'` already provides as a first-class, tested option. The bundle-size and migration-path advantages are secondary but reinforce the choice.
+**Decision: `temporal-polyfill`.** The deciding factor is Requirement 20 (`LOCAL_TIME_NONEXISTENT` / `LOCAL_TIME_AMBIGUOUS`): the engine must _detect and reject_ exactly the inputs that Luxon is documented to silently resolve. Building that detection by hand on top of Luxon (e.g., reformatting and comparing offsets before/after) would duplicate logic that `temporal-polyfill`'s `disambiguation: 'reject'` already provides as a first-class, tested option. The bundle-size and migration-path advantages are secondary but reinforce the choice.
 
 ### Required follow-up ADR
 
 Per `tech.md`'s "no new dependency without a short ADR" rule, implementing this spec must add `docs/adr/0011-temporal-polyfill-for-time-handling.md` (numbering continues from the existing ADR 0010) with:
+
 - **Status**: Accepted.
 - **Context**: ADR 0007 deferred the library choice to the core engine spec; Requirement 20 needs explicit rejection of nonexistent/ambiguous local times.
 - **Decision**: Use `temporal-polyfill` (not `@js-temporal/polyfill`, not Luxon) as the sole date/time library in `packages/core`, accessed only through a small internal `time/` module so the dependency can be swapped for native `Temporal` later with the project's own codemod.
@@ -137,7 +139,8 @@ export interface EmailPort {
   send(message: EmailMessage): Promise<EmailResult>;
 }
 
-export type EmailResult = { readonly delivered: true } | { readonly delivered: false; readonly reason: string };
+export type EmailResult =
+  { readonly delivered: true } | { readonly delivered: false; readonly reason: string };
 
 // ports/storage.ts
 export interface AppointmentBlockClaim {
@@ -161,7 +164,10 @@ export interface StoragePort {
   putBooking(booking: Booking): Promise<void>;
 
   /** Active blocks only (confirmed bookings + non-expired holds) for overlap checks. */
-  listActiveBlocks(staffMemberId: StaffMemberId, window: { start: Instant; end: Instant }): Promise<AppointmentBlockClaim[]>;
+  listActiveBlocks(
+    staffMemberId: StaffMemberId,
+    window: { start: Instant; end: Instant },
+  ): Promise<AppointmentBlockClaim[]>;
 
   getConfig(): Promise<EngineConfig | undefined>;
   putConfig(config: EngineConfig): Promise<void>; // atomic swap; caller validates before calling
@@ -174,8 +180,7 @@ export interface StoragePort {
 }
 
 export type ClaimResult =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly conflictingBlock: AppointmentBlockClaim };
+  { readonly ok: true } | { readonly ok: false; readonly conflictingBlock: AppointmentBlockClaim };
 ```
 
 `listActiveBlocks` is how `holds.ts`/`bookings.ts`/`availability.ts` get a consistent view of what is occupied; an "active" block is a confirmed `Booking` or a `Hold` with status `held` whose expiration (evaluated against the `ClockPort` instant passed in by the caller) is still in the future (Requirement 10.2: evaluated lazily, no background process — the port itself does not run timers).
@@ -255,7 +260,7 @@ sequenceDiagram
     else code correct or owner credential valid
         Engine->>Engine: generate Management_Token (CSPRNG, >=128 bits), hash it
         Engine->>Storage: putBooking(status=confirmed, same block, tokenHash)
-        Engine->>Storage: putHold(status=confirmed) 
+        Engine->>Storage: putHold(status=confirmed)
         Engine->>Email: send(confirmation notice, no secrets)
         Engine-->>Agent: Booking{id, status=confirmed, managementToken}
     end
@@ -282,20 +287,27 @@ sequenceDiagram
     end
 ```
 
-Claiming the new block *before* releasing the old one means a failed claim never leaves the booking without any active block, and the old block stays protective collateral until the new one is secured. The one instant where both blocks are simultaneously registered is invisible to other callers because `listActiveBlocks`/`claim` only care about *overlap*, and this booking's own two blocks never overlap each other in a way that matters to other customers (Requirement 12.1).
+Claiming the new block _before_ releasing the old one means a failed claim never leaves the booking without any active block, and the old block stays protective collateral until the new one is secured. The one instant where both blocks are simultaneously registered is invisible to other callers because `listActiveBlocks`/`claim` only care about _overlap_, and this booking's own two blocks never overlap each other in a way that matters to other customers (Requirement 12.1).
 
 ### Error codes
 
 ```typescript
 // errors.ts
 export type BookingErrorCode =
-  | 'SLOT_UNAVAILABLE' | 'HOLD_EXPIRED' | 'INSUFFICIENT_LEAD_TIME' | 'IDEMPOTENCY_KEY_CONFLICT'
-  | 'ATTEMPT_LIMIT_REACHED' | 'DEADLINE_PASSED' | 'UNAUTHORIZED' | 'VALIDATION_ERROR'
-  | 'LOCAL_TIME_NONEXISTENT' | 'LOCAL_TIME_AMBIGUOUS';
+  | 'SLOT_UNAVAILABLE'
+  | 'HOLD_EXPIRED'
+  | 'INSUFFICIENT_LEAD_TIME'
+  | 'IDEMPOTENCY_KEY_CONFLICT'
+  | 'ATTEMPT_LIMIT_REACHED'
+  | 'DEADLINE_PASSED'
+  | 'UNAUTHORIZED'
+  | 'VALIDATION_ERROR'
+  | 'LOCAL_TIME_NONEXISTENT'
+  | 'LOCAL_TIME_AMBIGUOUS';
 
 export interface BookingError {
   readonly code: BookingErrorCode; // stable, Requirement 19.6
-  readonly message: string;        // human-readable, may change
+  readonly message: string; // human-readable, may change
   readonly details?: Readonly<Record<string, unknown>>; // e.g. field name, received value, offsets
 }
 ```
@@ -307,8 +319,8 @@ Every domain function returns `Result<T, BookingError>` (a small local `ok`/`err
 ```typescript
 // Branded primitives keep ids/instants from being mixed up at compile time.
 type Brand<T, B extends string> = T & { readonly __brand: B };
-export type Instant = Brand<string, 'Instant'>;        // ISO 8601 with explicit UTC offset, e.g. "2026-03-29T01:30:00Z"
-export type IanaZone = Brand<string, 'IanaZone'>;       // e.g. "Europe/Madrid"
+export type Instant = Brand<string, 'Instant'>; // ISO 8601 with explicit UTC offset, e.g. "2026-03-29T01:30:00Z"
+export type IanaZone = Brand<string, 'IanaZone'>; // e.g. "Europe/Madrid"
 export type ServiceId = Brand<string, 'ServiceId'>;
 export type StaffMemberId = Brand<string, 'StaffMemberId'>;
 export type HoldId = Brand<string, 'HoldId'>;
@@ -316,15 +328,15 @@ export type BookingId = Brand<string, 'BookingId'>;
 export type IdempotencyKey = Brand<string, 'IdempotencyKey'>;
 
 export interface Service {
-  readonly id: ServiceId;              // 1-64 chars, unique
-  readonly durationMinutes: number;    // integer, 1-1440
-  readonly bufferMinutes: number;      // integer, 0-1440
+  readonly id: ServiceId; // 1-64 chars, unique
+  readonly durationMinutes: number; // integer, 1-1440
+  readonly bufferMinutes: number; // integer, 0-1440
   readonly eligibleStaff: readonly StaffMemberId[]; // 1-100, no duplicates
 }
 
 export interface StaffMember {
-  readonly id: StaffMemberId;          // 1-64 chars, unique
-  readonly capacity: 1;                // always 1 (ADR 0002)
+  readonly id: StaffMemberId; // 1-64 chars, unique
+  readonly capacity: 1; // always 1 (ADR 0002)
   readonly workingHours: readonly WorkingHoursRule[];
   readonly timeOff: readonly TimeOffRange[];
 }
@@ -332,38 +344,47 @@ export interface StaffMember {
 export interface WorkingHoursRule {
   readonly dayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6; // or a specific local date, see 20.8
   readonly startLocalTime: string; // "HH:mm", interpreted in Business_Time_Zone
-  readonly endLocalTime: string;   // strictly after startLocalTime
+  readonly endLocalTime: string; // strictly after startLocalTime
 }
 
-export interface TimeOffRange { readonly startDate: string; readonly endDate: string } // local dates, inclusive
+export interface TimeOffRange {
+  readonly startDate: string;
+  readonly endDate: string;
+} // local dates, inclusive
 
-export interface Holiday { readonly date: string } // local date
+export interface Holiday {
+  readonly date: string;
+} // local date
 
 export interface EngineConfig {
   readonly businessTimeZone: IanaZone;
   readonly services: readonly Service[];
   readonly staff: readonly StaffMember[];
   readonly holidays: readonly Holiday[];
-  readonly minimumLeadTimeMinutes: number;     // 0-525600
-  readonly holdDurationMinutes: number;        // 1-1440
-  readonly maxConfirmationAttempts: number;    // 1-100, default 5
+  readonly minimumLeadTimeMinutes: number; // 0-525600
+  readonly holdDurationMinutes: number; // 1-1440
+  readonly maxConfirmationAttempts: number; // 1-100, default 5
   readonly cancellationDeadlineMinutes?: number; // 0-525600, optional
   readonly idempotencyKeyRetentionMinutes: number; // 1-10080
 }
 
 export type BookingStatus = 'held' | 'confirmed' | 'cancelled' | 'expired';
 
-export interface AppointmentBlock { readonly staffMemberId: StaffMemberId; readonly start: Instant; readonly end: Instant }
+export interface AppointmentBlock {
+  readonly staffMemberId: StaffMemberId;
+  readonly start: Instant;
+  readonly end: Instant;
+}
 
 export interface Hold {
   readonly id: HoldId;
   readonly serviceSequence: readonly ServiceId[];
   readonly blocks: readonly AppointmentBlock[];
   readonly customer: Customer;
-  readonly status: BookingStatus;          // 'held' | 'confirmed' | 'cancelled' | 'expired'
+  readonly status: BookingStatus; // 'held' | 'confirmed' | 'cancelled' | 'expired'
   readonly createdAt: Instant;
   readonly expiresAt: Instant;
-  readonly confirmationCodeHash: string;   // non-reversible derived value
+  readonly confirmationCodeHash: string; // non-reversible derived value
   readonly failedAttempts: number;
 }
 
@@ -372,16 +393,19 @@ export interface Booking {
   readonly serviceSequence: readonly ServiceId[];
   readonly blocks: readonly AppointmentBlock[];
   readonly customer: Customer;
-  readonly status: BookingStatus;          // 'confirmed' | 'cancelled'
-  readonly managementTokenHash: string;    // non-reversible derived value
+  readonly status: BookingStatus; // 'confirmed' | 'cancelled'
+  readonly managementTokenHash: string; // non-reversible derived value
 }
 
-export interface Customer { readonly name: string; readonly email: string } // 1-100 / 3-254 chars
+export interface Customer {
+  readonly name: string;
+  readonly email: string;
+} // 1-100 / 3-254 chars
 
 export interface IdempotencyRecord {
   readonly key: IdempotencyKey;
-  readonly payloadDigest: string;         // hash of the normalized request payload
-  readonly result: unknown;               // stored success or BookingError, secrets stripped
+  readonly payloadDigest: string; // hash of the normalized request payload
+  readonly result: unknown; // stored success or BookingError, secrets stripped
   readonly tokenAlreadyIssued: boolean;
   readonly storedAt: Instant;
 }
@@ -402,7 +426,7 @@ erDiagram
 
 ## Correctness Properties
 
-*A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+_A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees._
 
 The prework analysis above classified each acceptance criterion and, where multiple criteria described the same universal behavior, merged them into one property to avoid redundant tests. The properties below are the result of that reflection. Every property is implemented with `fast-check`, pinned at `4.11.0` in this repo's `package.json`, with a minimum of 100 iterations (`numRuns: 100`), and tagged in the test source with:
 
@@ -412,7 +436,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 1: No overlap per resource
 
-*For all* `Staff_Member` and *for all* instants `t`, the set of active `Appointment_Block`s (confirmed `Booking`s plus non-expired `Hold`s) belonging to that staff member that contain `t` has size at most 1. Equivalently: *for any* two active blocks of the same staff member, either they are identical or they do not overlap, where overlap means `a.start < b.end && b.start < a.end` (contiguous blocks, where one's end equals the other's start, do not overlap).
+_For all_ `Staff_Member` and _for all_ instants `t`, the set of active `Appointment_Block`s (confirmed `Booking`s plus non-expired `Hold`s) belonging to that staff member that contain `t` has size at most 1. Equivalently: _for any_ two active blocks of the same staff member, either they are identical or they do not overlap, where overlap means `a.start < b.end && b.start < a.end` (contiguous blocks, where one's end equals the other's start, do not overlap).
 
 **Validates: Requirements 2.3, 2.4, 3.2, 3.3, 7.5, 7.9, 10.4, 13.1, 13.2, 13.6**
 
@@ -422,7 +446,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 2: A single winner with concurrent claims (atomic, all-or-nothing)
 
-*For all* sets of 2 to 10 concurrent claim requests against the same `Staff_Member`, where at least two requests share an overlapping `Appointment_Block`, *and for all* multi-block claims of 1 to 100 blocks (as used by `Service_Sequence` holds, direct bookings, and reschedule), running the requests through `Promise.all` against the `MemoryStorageAdapter` resolves exactly one of the mutually-overlapping requests as successful; every other request is rejected with a conflict, and no rejected request leaves any of its blocks registered. For a single multi-block claim, either every block in it is registered or none are, and the number of registered blocks after a failed claim equals the number before it.
+_For all_ sets of 2 to 10 concurrent claim requests against the same `Staff_Member`, where at least two requests share an overlapping `Appointment_Block`, _and for all_ multi-block claims of 1 to 100 blocks (as used by `Service_Sequence` holds, direct bookings, and reschedule), running the requests through `Promise.all` against the `MemoryStorageAdapter` resolves exactly one of the mutually-overlapping requests as successful; every other request is rejected with a conflict, and no rejected request leaves any of its blocks registered. For a single multi-block claim, either every block in it is registered or none are, and the number of registered blocks after a failed claim equals the number before it.
 
 **Validates: Requirements 4.7, 4.8, 4.9, 12.1, 12.2, 13.3, 13.4, 13.5, 16.2, 16.3, 16.10**
 
@@ -432,7 +456,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 3: Local-time round trip across DST
 
-*For all* valid UTC instants and valid IANA zones with DST, converting the instant to local wall-clock time in that zone and back to UTC produces the original instant. *For all* `Local_DateTime` values that exist exactly once in a given IANA zone (i.e., excluding spring-forward gaps and fall-back overlaps), converting local-to-UTC-to-local produces the original local value.
+_For all_ valid UTC instants and valid IANA zones with DST, converting the instant to local wall-clock time in that zone and back to UTC produces the original instant. _For all_ `Local_DateTime` values that exist exactly once in a given IANA zone (i.e., excluding spring-forward gaps and fall-back overlaps), converting local-to-UTC-to-local produces the original local value.
 
 **Validates: Requirements 15.4, 15.5, 20.11**
 
@@ -442,7 +466,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 4: Slot duration across clock changes
 
-*For all* `Service` durations (1-1440 minutes) and *for all* `Slot` starts chosen on a date containing a DST transition in the business's IANA zone, the `Slot`'s end instant minus its start instant equals the `Service` duration in real elapsed seconds (`duration * 60`), regardless of whether a +1 hour or −1 hour local clock change falls inside the slot.
+_For all_ `Service` durations (1-1440 minutes) and _for all_ `Slot` starts chosen on a date containing a DST transition in the business's IANA zone, the `Slot`'s end instant minus its start instant equals the `Service` duration in real elapsed seconds (`duration * 60`), regardless of whether a +1 hour or −1 hour local clock change falls inside the slot.
 
 **Validates: Requirements 3.1, 15.8**
 
@@ -452,7 +476,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 5: An unconfirmed hold never counts as a booking; an expired hold frees the slot
 
-*For all* `Hold`s with status `held`, *for all* instants `t`: while `t` is earlier than the hold's expiration, the hold's blocks are excluded from availability and from confirmed-booking listings/counts, and overlap exactly as a confirmed booking would for the purpose of Property 1; once `t` is greater than or equal to the expiration, the hold's status (observed at the next read or claim) is `expired`, its blocks are released and immediately claimable by a new request, it is excluded from confirmed-booking listings, and any attempt to confirm it is rejected with `HOLD_EXPIRED` leaving it `expired` and creating no `Booking`. Confirming a `held`, non-expired hold with a correct `Confirmation_Code` or valid `Owner_Credential` transitions it to `confirmed`, preserving the same `Appointment_Block` with no new claim, and that transition happens at most once (a second confirmation attempt on an already-`confirmed` hold is rejected).
+_For all_ `Hold`s with status `held`, _for all_ instants `t`: while `t` is earlier than the hold's expiration, the hold's blocks are excluded from availability and from confirmed-booking listings/counts, and overlap exactly as a confirmed booking would for the purpose of Property 1; once `t` is greater than or equal to the expiration, the hold's status (observed at the next read or claim) is `expired`, its blocks are released and immediately claimable by a new request, it is excluded from confirmed-booking listings, and any attempt to confirm it is rejected with `HOLD_EXPIRED` leaving it `expired` and creating no `Booking`. Confirming a `held`, non-expired hold with a correct `Confirmation_Code` or valid `Owner_Credential` transitions it to `confirmed`, preserving the same `Appointment_Block` with no new claim, and that transition happens at most once (a second confirmation attempt on an already-`confirmed` hold is rejected).
 
 **Validates: Requirements 7.1, 7.9, 8.1, 8.7, 8.10, 10.1, 10.3, 10.4, 10.5, 10.6**
 
@@ -462,7 +486,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 6: N retries with the same idempotency key yield one booking
 
-*For all* mutation requests (create hold, confirm, direct book, cancel, reschedule) and *for all* counts of 2 to 100 retries issued with the same `Idempotency_Key` and the same payload — sequentially or concurrently via `Promise.all` — exactly one underlying execution happens (exactly one `Hold`/`Booking` is created or exactly one state transition occurs), and every retry receives the same stored result, except that a `Management_Token` (or `Confirmation_Code`-granting effect) is present only in the response of the execution that first produced it. *For all* requests that reuse a stored key with a **different** payload, the request is rejected with `IDEMPOTENCY_KEY_CONFLICT` and the originally stored result is unchanged. *For all* keys whose configured retention period has elapsed (simulated by advancing the fake `ClockPort`), a repeated key is treated as unseen and executes again.
+_For all_ mutation requests (create hold, confirm, direct book, cancel, reschedule) and _for all_ counts of 2 to 100 retries issued with the same `Idempotency_Key` and the same payload — sequentially or concurrently via `Promise.all` — exactly one underlying execution happens (exactly one `Hold`/`Booking` is created or exactly one state transition occurs), and every retry receives the same stored result, except that a `Management_Token` (or `Confirmation_Code`-granting effect) is present only in the response of the execution that first produced it. _For all_ requests that reuse a stored key with a **different** payload, the request is rejected with `IDEMPOTENCY_KEY_CONFLICT` and the originally stored result is unchanged. _For all_ keys whose configured retention period has elapsed (simulated by advancing the fake `ClockPort`), a repeated key is treated as unseen and executes again.
 
 **Validates: Requirements 7.11, 7.12, 8.15, 9.7, 11.11, 12.11, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.11, 16.5, 16.6**
 
@@ -472,7 +496,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 7: Cancelling frees capacity
 
-*For all* `Booking`s with status `confirmed` and *for all* `Hold`s with status `held`, cancelling with a valid credential (the `Management_Token`/`Confirmation_Code` of that entity, or a valid `Owner_Credential`) before any applicable deadline changes its status to `cancelled`, releases its blocks so they are immediately claimable and immediately visible as free in the next availability query, and invalidates its secret (`Management_Token` or `Confirmation_Code`) so that any later use of that secret is rejected naming the current status. *For all* entities already `cancelled` or `expired`, a repeated cancellation attempt is rejected naming the current status and leaves storage completely unchanged (no block released twice, no status change, no secret re-invalidated).
+_For all_ `Booking`s with status `confirmed` and _for all_ `Hold`s with status `held`, cancelling with a valid credential (the `Management_Token`/`Confirmation_Code` of that entity, or a valid `Owner_Credential`) before any applicable deadline changes its status to `cancelled`, releases its blocks so they are immediately claimable and immediately visible as free in the next availability query, and invalidates its secret (`Management_Token` or `Confirmation_Code`) so that any later use of that secret is rejected naming the current status. _For all_ entities already `cancelled` or `expired`, a repeated cancellation attempt is rejected naming the current status and leaves storage completely unchanged (no block released twice, no status change, no secret re-invalidated).
 
 **Validates: Requirements 11.1, 11.2, 11.3, 11.5, 11.12**
 
@@ -482,7 +506,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 8: Authorization gate accepts exactly the right credential kind
 
-*For all* confirmation, cancellation, and reschedule requests, and *for all* combinations of (entity status, presented `Confirmation_Code` correctness, presented `Management_Token` correctness, presented `Owner_Credential` validity, which credential kind is accepted for that operation), the request succeeds if and only if a credential of the kind that operation accepts is correct/valid, or a valid `Owner_Credential` is presented — never on any other combination. Confirmation and hold-cancellation accept a `Confirmation_Code` or `Owner_Credential` only; booking-cancellation and reschedule accept a `Management_Token` or `Owner_Credential` only and reject a `Confirmation_Code` even if it happens to be well-formed. An incorrect (but well-formed) `Confirmation_Code` on confirmation or hold-cancellation increments the entity's failed-attempts counter by exactly 1 and, once that counter reaches `Max_Confirmation_Attempts`, every subsequent attempt is rejected regardless of correctness.
+_For all_ confirmation, cancellation, and reschedule requests, and _for all_ combinations of (entity status, presented `Confirmation_Code` correctness, presented `Management_Token` correctness, presented `Owner_Credential` validity, which credential kind is accepted for that operation), the request succeeds if and only if a credential of the kind that operation accepts is correct/valid, or a valid `Owner_Credential` is presented — never on any other combination. Confirmation and hold-cancellation accept a `Confirmation_Code` or `Owner_Credential` only; booking-cancellation and reschedule accept a `Management_Token` or `Owner_Credential` only and reject a `Confirmation_Code` even if it happens to be well-formed. An incorrect (but well-formed) `Confirmation_Code` on confirmation or hold-cancellation increments the entity's failed-attempts counter by exactly 1 and, once that counter reaches `Max_Confirmation_Attempts`, every subsequent attempt is rejected regardless of correctness.
 
 **Validates: Requirements 8.2, 8.3, 8.4, 8.6, 9.2, 9.3, 11.8, 11.9, 11.10, 12.8, 12.9**
 
@@ -492,7 +516,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 9: Secrets and customer PII never leak outside their issuing response
 
-*For all* successful operations that generate a `Confirmation_Code` or `Management_Token`, and *for all* subsequent reads of that same entity (query, listing, confirmation result, cancellation result, reschedule result, idempotent retry, log output, or the stored `IdempotencyRecord`), the plaintext secret appears **only** in the single response object that first issued it; the stored representation of the secret is a non-reversible derived value (its stored form is never equal to the plaintext, has a fixed hash-shaped format, and the plaintext cannot be recovered by any inverse of the stored transformation); and every log record and every notice email body (for confirm/cancel/reschedule) excludes the `Confirmation_Code`, the `Management_Token`, the `Owner_Credential`, the customer's full email, and the customer's full name, substituting a masked email (at most 2 visible local-part characters plus the full domain) where an email must be referenced.
+_For all_ successful operations that generate a `Confirmation_Code` or `Management_Token`, and _for all_ subsequent reads of that same entity (query, listing, confirmation result, cancellation result, reschedule result, idempotent retry, log output, or the stored `IdempotencyRecord`), the plaintext secret appears **only** in the single response object that first issued it; the stored representation of the secret is a non-reversible derived value (its stored form is never equal to the plaintext, has a fixed hash-shaped format, and the plaintext cannot be recovered by any inverse of the stored transformation); and every log record and every notice email body (for confirm/cancel/reschedule) excludes the `Confirmation_Code`, the `Management_Token`, the `Owner_Credential`, the customer's full email, and the customer's full name, substituting a masked email (at most 2 visible local-part characters plus the full domain) where an email must be referenced.
 
 **Validates: Requirements 7.4, 7.13, 8.8, 8.9, 8.14, 8.16, 8.17, 9.4, 14.12, 18.5, 18.7, 19.4, 19.5, 19.7**
 
@@ -502,7 +526,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 10: Nonexistent and ambiguous local times are rejected or require disambiguation
 
-*For all* `Local_DateTime` inputs to any public operation (availability bounds, hold/booking start, reschedule start, or a dated `Working_Hours`/`Time_Off`/`Holiday` configuration entry) that fall inside a spring-forward gap of the business's IANA zone, the operation is rejected with `LOCAL_TIME_NONEXISTENT` naming the field and the received value, and no data is stored. *For all* `Local_DateTime` inputs that fall inside a fall-back overlap: without an explicit UTC offset, the operation is rejected with `LOCAL_TIME_AMBIGUOUS` naming the field, the value, and both valid UTC offsets; with an explicit offset equal to one of the two valid offsets, the operation succeeds and converts to the UTC instant matching that offset exactly; with an explicit offset equal to neither, the operation is rejected with a validation error naming the field, the received offset, and the valid offsets. In every rejection case, the state of the `StoragePort` before and after the call is identical.
+_For all_ `Local_DateTime` inputs to any public operation (availability bounds, hold/booking start, reschedule start, or a dated `Working_Hours`/`Time_Off`/`Holiday` configuration entry) that fall inside a spring-forward gap of the business's IANA zone, the operation is rejected with `LOCAL_TIME_NONEXISTENT` naming the field and the received value, and no data is stored. _For all_ `Local_DateTime` inputs that fall inside a fall-back overlap: without an explicit UTC offset, the operation is rejected with `LOCAL_TIME_AMBIGUOUS` naming the field, the value, and both valid UTC offsets; with an explicit offset equal to one of the two valid offsets, the operation succeeds and converts to the UTC instant matching that offset exactly; with an explicit offset equal to neither, the operation is rejected with a validation error naming the field, the received offset, and the valid offsets. In every rejection case, the state of the `StoragePort` before and after the call is identical.
 
 **Validates: Requirements 15.6, 15.7, 15.9, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8**
 
@@ -512,7 +536,7 @@ Shared arbitraries (IANA zones with DST, services, staff schedules, instants) li
 
 ### Property 11: Validation rejects without ever mutating state
 
-*For all* public operations and *for all* malformed inputs — an unknown field, a missing required field, a field of the wrong type, a field out of its documented range, an invalid `Idempotency_Key` (missing, empty, or over 128 characters), or invalid customer data (empty/over-length name, malformed/over-length email) — the operation is rejected with a `VALIDATION_ERROR` naming the invalid field(s) (up to 50), and the complete storage state (configuration, holds, bookings, idempotency records) before the call is identical to the state after the call.
+_For all_ public operations and _for all_ malformed inputs — an unknown field, a missing required field, a field of the wrong type, a field out of its documented range, an invalid `Idempotency_Key` (missing, empty, or over 128 characters), or invalid customer data (empty/over-length name, malformed/over-length email) — the operation is rejected with a `VALIDATION_ERROR` naming the invalid field(s) (up to 50), and the complete storage state (configuration, holds, bookings, idempotency records) before the call is identical to the state after the call.
 
 **Validates: Requirements 1.2, 1.3, 1.6, 5.6, 5.7, 5.9, 6.2, 7.10, 8.13, 9.8, 14.9, 15.3, 19.1, 19.2, 19.3**
 
@@ -527,7 +551,7 @@ Properties not listed above but noted in the prework as `no` or `edge-case` (for
 - **Discriminated result, no throwing across the public API.** Every exported `Booking_Engine` function returns `Result<T, BookingError>` (`{ ok: true, value: T } | { ok: false, error: BookingError }`). Internal helpers may throw for truly unexpected states (e.g. a corrupted stored record), but the public surface never does, so callers (future MCP/HTTP layers) do not need `try/catch` around business outcomes.
 - **Closed error-code set.** `BookingErrorCode` (see Components and Interfaces) is a 10-member union matching Requirement 19.6 exactly. Adding an eleventh code is a breaking type change, which is deliberate — it forces every caller's exhaustiveness check to be revisited.
 - **Validate before effect, always.** Each operation's handler runs schema validation, then domain-rule validation (slot rules, authorization, idempotency lookup), and only calls `StoragePort` mutation methods after every check passes. This ordering is what makes Property 11 provable: there is exactly one call site per operation where a `claim`/`putHold`/`putBooking`/`release` happens, and it is always the last step.
-- **Compensating rollback for the email step.** `createHold` is the one place where a storage mutation (the claim) happens before a side effect (the email) that can fail. On `EmailPort` failure, the handler calls `release` on the same blocks it just claimed before returning `EMAIL_DELIVERY_FAILED`, so the net effect of a failed hold creation is zero (Requirement 7.7). Confirmation/cancellation/reschedule notices run *after* their state change commits and their failure does not roll back (Requirement 18.5) — the difference is deliberate: a hold the customer never learns the code for is useless and must not block the slot, but an already-confirmed booking is real regardless of whether the notice email arrives.
+- **Compensating rollback for the email step.** `createHold` is the one place where a storage mutation (the claim) happens before a side effect (the email) that can fail. On `EmailPort` failure, the handler calls `release` on the same blocks it just claimed before returning `EMAIL_DELIVERY_FAILED`, so the net effect of a failed hold creation is zero (Requirement 7.7). Confirmation/cancellation/reschedule notices run _after_ their state change commits and their failure does not roll back (Requirement 18.5) — the difference is deliberate: a hold the customer never learns the code for is useless and must not block the slot, but an already-confirmed booking is real regardless of whether the notice email arrives.
 - **Clock failure has no fallback.** If `ClockPort.now()` rejects or returns a value that fails `time/`'s instant validation, the handler returns `CLOCK_FAILURE`-shaped detail inside a `VALIDATION_ERROR` (there is no dedicated code for this in the closed set per Requirement 19.6's exact list, so it is surfaced as `VALIDATION_ERROR` with `details.cause = 'clock_failure'`) and performs no mutation. `Date.now()` is never referenced in `domain/*`; an ESLint `no-restricted-globals` rule enforces this.
 - **Local-time rejection is always the first domain check.** Before any slot/overlap logic runs, every `Local_DateTime` input is passed through `time/`'s `disambiguation: 'reject'` path; a `RangeError` from `temporal-polyfill` is caught at that single boundary and translated into `LOCAL_TIME_NONEXISTENT` or `LOCAL_TIME_AMBIGUOUS` with the field name and offsets attached, per Property 10.
 
