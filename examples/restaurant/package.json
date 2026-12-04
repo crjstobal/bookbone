@@ -1,0 +1,14 @@
+{
+  "name": "@bookbone/example-restaurant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bookbone example for the tables booking model: a fictional restaurant in Tokyo.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "demo": "tsx src/demo.ts"
+  },
+  "dependencies": {
+    "@bookbone/core": "0.1.0"
+  }
+}

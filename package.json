@@ -24,7 +24,9 @@
     "demo:barbershop": "tsx examples/barbershop/src/demo.ts",
     "mcp:barbershop": "tsx packages/mcp/bin/server.ts --config examples/barbershop/src/bookbone.config.ts --seed examples/barbershop/src/seed.ts",
     "demo:consultant": "tsx examples/consultant/src/demo.ts",
-    "mcp:consultant": "tsx packages/mcp/bin/server.ts --config examples/consultant/src/bookbone.config.ts --seed examples/consultant/src/seed.ts"
+    "mcp:consultant": "tsx packages/mcp/bin/server.ts --config examples/consultant/src/bookbone.config.ts --seed examples/consultant/src/seed.ts",
+    "demo:restaurant": "tsx examples/restaurant/src/demo.ts",
+    "mcp:restaurant": "tsx packages/mcp/bin/server.ts --config examples/restaurant/src/bookbone.config.ts --seed examples/restaurant/src/seed.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
