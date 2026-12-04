@@ -1,0 +1,17 @@
+{
+  "name": "@bookbone/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bookbone MCP server: exposes the booking engine to AI agents over stdio.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/cli.ts",
+  "types": "./src/cli.ts",
+  "dependencies": {
+    "@bookbone/core": "0.1.0",
+    "@modelcontextprotocol/server": "2.4.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}
