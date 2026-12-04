@@ -1,40 +1,85 @@
 # Bookbone
 
-An open-source booking skeleton for small businesses, built so AI agents can book too.
+An open-source booking skeleton for one small business (a barbershop, a studio, a restaurant, a consultant), built so AI agents can book too. Someone tells their assistant "book me a haircut Tuesday at 10", and the assistant books it through an MCP server.
 
-Someone tells their AI assistant "book me a haircut Tuesday at 10", and the assistant books it directly through an MCP server. Developers fork this template and adapt it for one client: a barbershop, a pole or yoga studio, a restaurant, a consultant.
+Agents book safely because an agent can only create a **hold**. A hold blocks the slot, but only the customer's emailed confirmation code (or the owner's API key) turns it into a confirmed booking ([ADR 0004](docs/adr/0004-hold-then-confirm.md)). The engine never double books, handles DST, and answers a repeated request with the same result, and each of those rules has property-based tests.
 
-> Status: early scaffold (v0.1.0). The booking engine is not implemented yet. See [CHANGELOG.md](CHANGELOG.md).
+> Status: v0.1.0, early. The booking engine, the MCP server and the barbershop example work. The API, web page, DynamoDB adapter and the other two examples are not built yet (see [What is not built yet](#what-is-not-built-yet)). See [CHANGELOG.md](CHANGELOG.md).
 
-## What it will do
-
-- Three booking models on one engine: services with variable duration and staff, group classes with a waitlist and passes, and restaurant tables with deposits.
-- An MCP server (public customer tools and API-key owner tools), plus an experimental WebMCP adapter.
-- A public booking page with local-business SEO, an embeddable widget and a simple owner dashboard.
-- Optional add-ons switched on in `bookbone.config.ts`: SES email, Stripe deposits, Google Calendar.
-- `npm run dev` locally with no AWS account and no keys. One CDK command to deploy to your own AWS account.
-- A `.kiro/` folder with steering and hooks so the next developer can adapt it with Kiro.
-
-## One deployment, one business
-
-Bookbone is single-tenant by design. Deploy once per client. See [ADR 0001](docs/adr/0001-single-tenant-deployment.md).
-
-## Development
+## Quick start (no accounts, no keys)
 
 Requires Node 22 and npm 10.
 
 ```bash
-npm install
-npm test
-npm run lint
-npm run typecheck
+npm ci                     # install the pinned dependencies
+npm test                   # run all tests once
+npm run dev                # barbershop demo: hold, confirm, reschedule, cancel, double-booking rejected
 ```
 
-Try the [barbershop example](examples/barbershop/README.md) with `npm run dev`. It needs no AWS account and no keys.
+To let an AI agent book, start the MCP server over stdio:
 
-Connect an AI agent through the [MCP server](packages/mcp/README.md) with `npm run mcp:barbershop`.
+```bash
+npm run mcp:barbershop
+```
 
-Architecture decisions live in [docs/adr/](docs/adr/). Project rules for Kiro live in [.kiro/steering/](.kiro/steering/).
+To connect it to Kiro, copy the `mcp.json` example from [packages/mcp/README.md](packages/mcp/README.md#connect-kiro). The demo emails (with the confirmation code) are printed on the server's standard error, so you play the customer. More in the [barbershop README](examples/barbershop/README.md).
+
+## The five booking invariants
+
+These never break. The rules are in [.kiro/steering/booking-invariants.md](.kiro/steering/booking-invariants.md). All paths are relative to the repository root.
+
+| #   | Invariant                                 | Enforced in                                                                                                                                    | Property tests (fast-check)                                                                                                                                                                                                 |
+| --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | No double booking                         | Atomic `claim` in `packages/core/src/adapters/memory-storage.ts` (storage port), used by `packages/core/src/domain/holds.ts` and `bookings.ts` | `packages/core/src/adapters/memory-storage.property.test.ts`, `packages/core/src/domain/availability.test.ts`. Concurrent claims through MCP: `packages/mcp/test/concurrency.test.ts` (example-based).                      |
+| 2   | Time zones and DST                        | `packages/core/src/time/index.ts`                                                                                                              | `packages/core/src/time/index.test.ts`, `packages/core/src/time/dst-boundaries.test.ts`, `packages/core/src/domain/availability.test.ts`. MCP level: `packages/mcp/test/dst.test.ts` (example-based).                       |
+| 3   | No confirmation without the customer      | `packages/core/src/domain/holds.ts` and `secrets.ts` (code check, expiry, attempt limit, authorize before reporting state)                     | `packages/core/src/domain/holds.test.ts`, `packages/core/src/domain/authorization.test.ts`, `packages/core/src/domain/secrets.test.ts`. No secret leaks through tools: `packages/mcp/test/secret-leakage.property.test.ts`. |
+| 4   | Idempotency                               | `packages/core/src/domain/idempotency.ts`                                                                                                      | `packages/core/src/domain/idempotency.test.ts`. MCP level: `packages/mcp/test/idempotency.test.ts` (example-based).                                                                                                         |
+| 5   | Cancel frees capacity (waitlist promotes) | `cancelBooking` and `cancelHold` in `packages/core/src/domain/bookings.ts` and `holds.ts`                                                      | `packages/core/src/domain/bookings.test.ts` covers the freed slot. The waitlist half is **not built**: waitlists belong to the classes model, which does not exist yet.                                                     |
+
+## How it was built with Kiro
+
+The project was developed spec-first. Each spec in `.kiro/specs/<name>/` has `requirements.md`, `design.md` and `tasks.md`.
+
+- [`booking-engine-core`](.kiro/specs/booking-engine-core/): the engine in `packages/core` for the services model (availability, buffers, multi-service bookings, holds, confirmation codes, cancel, reschedule, idempotency, DST).
+- [`barbershop-example`](.kiro/specs/barbershop-example/): the barbershop config, seed data, branding and a runnable demo, with no engine logic.
+- [`mcp-server`](.kiro/specs/mcp-server/): the stdio MCP server in `packages/mcp` with six customer tools and four owner tools.
+
+Kiro also reads project rules from the repo:
+
+- **Steering** in [`.kiro/steering/`](.kiro/steering/): `product`, `tech`, `structure`, `security`, `booking-invariants`, `testing`, `mcp-tools`, `integrations`, `adapting`.
+- **Hooks** in [`.kiro/hooks/`](.kiro/hooks/): run core tests on save, remind to update the changelog after a task, validate `bookbone.config.ts` on save.
+- **ADRs** in [`docs/adr/`](docs/adr/): 13 short decision records (single tenant, hold then confirm, UTC plus IANA zones, idempotency keys, and more).
+
+Spec review also found a conflict between the spec and the security rules. The engine now checks the credential before it reports whether an id exists or what state it is in, and the spec text says so.
+
+## Repository layout
+
+```
+packages/
+  core/                 booking engine, domain types, ports, in-memory storage, console email
+  mcp/                  stdio MCP server (@bookbone/mcp)
+examples/
+  barbershop/           services model: config, seed data, branding, demo
+docs/adr/               architecture decision records
+.kiro/                  specs, steering, hooks
+.github/workflows/      CI: npm ci, lint, typecheck, tests
+```
+
+`packages/core` depends only on ports (storage, clock, email). Adapters live outside it, and an ESLint rule keeps adapter, network and `Date.now()` imports out of core.
+
+Other commands: `npm run lint`, `npm run typecheck`, `npm run format:check`.
+
+## What is not built yet
+
+- `packages/api` (HTTP API), `packages/web` (booking page, widget, owner dashboard), `packages/storage-dynamodb` and `infra/` (AWS CDK). Today there is only the in-memory storage, so nothing runs on AWS.
+- The **classes** model (weekly schedule, waitlist, passes) and the **tables** model (party size, deposits). `examples/pole-studio` and `examples/restaurant` do not exist.
+- Add-ons: SES email, Stripe deposits, Google Calendar. Email is console or standard error only.
+- WebMCP, SMS and OAuth login. The last two are deferred to v2.
+- The MCP server has no tool to look up a booking by id.
+
+## One deployment, one business
+
+Bookbone is single-tenant by design. Deploy once per client ([ADR 0001](docs/adr/0001-single-tenant-deployment.md)).
 
 ## License
 

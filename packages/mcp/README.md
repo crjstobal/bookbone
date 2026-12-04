@@ -40,14 +40,16 @@ Add this to `.kiro/settings/mcp.json` in the repository root (the paths are rela
         "examples/barbershop/src/seed.ts"
       ],
       "env": {
-        "BOOKBONE_OWNER_API_KEY": "replace-with-your-own-owner-key"
-      }
+        "BOOKBONE_MCP_OUTBOX_FILE": ".bookbone-outbox.log"
+      },
+      "disabled": false,
+      "autoApprove": []
     }
   }
 }
 ```
 
-Leave out the `env` block if you only want the customer tools. Replace the placeholder with your own value and do not commit a real key.
+This starts the six customer tools only. The demo emails, including the confirmation code, are also appended to `.bookbone-outbox.log` in the repository root, which `.gitignore` already covers (`*.log`). The file is created on first write; the server does not create missing directories, so keep the path in an existing directory. To enable the four owner tools, add `"BOOKBONE_OWNER_API_KEY": "<your own key>"` to `env`. Never commit a real key.
 
 ## Tools
 
