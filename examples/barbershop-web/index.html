@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Barbería Sombra · booked by agents, powered by Bookbone</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --ink: #121318;
+        --ink2: #1b1d24;
+        --ink3: #262934;
+        --line: #333746;
+        --bone: #efe6d2;
+        --bone-dim: #b9b09d;
+        --muted: #8a8fa0;
+        --blue: #6f9bff;
+        --amber: #f2b33d;
+        --red: #ff5a5f;
+        --green: #7fd6a4;
+        --hour: 70px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--ink);
+        color: var(--bone);
+        font:
+          16px/1.45 ui-sans-serif,
+          -apple-system,
+          'SF Pro Text',
+          'Inter',
+          sans-serif;
+      }
+      body {
+        display: grid;
+        grid-template-rows: 64px 1fr;
+        overflow: hidden;
+        background:
+          radial-gradient(1200px 600px at 70% -10%, #23283a 0%, transparent 60%), var(--ink);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 28px;
+        border-bottom: 1px solid var(--line);
+      }
+      header img {
+        width: 34px;
+        height: 34px;
+      }
+      header .name {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      header .tag {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      header .pill {
+        margin-left: auto;
+        font:
+          12px ui-monospace,
+          'SF Mono',
+          monospace;
+        color: var(--bone-dim);
+        border: 1px solid var(--line);
+        padding: 5px 10px;
+        border-radius: 999px;
+      }
+      header .pill b {
+        color: var(--blue);
+        font-weight: 600;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 34% 1fr 25%;
+        gap: 18px;
+        padding: 18px 22px;
+        min-height: 0;
+      }
+      section {
+        background: var(--ink2);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+      }
+      section h2 {
+        margin: 0;
+        padding: 14px 18px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      section h2 .sub {
+        margin-left: auto;
+        text-transform: none;
+        letter-spacing: 0;
+        color: var(--bone-dim);
+      }
+
+      /* chat */
+      #log {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        scroll-behavior: smooth;
+      }
+      .msg {
+        max-width: 88%;
+        padding: 11px 15px;
+        border-radius: 16px;
+        animation: rise 0.25s ease-out;
+        white-space: pre-wrap;
+      }
+      .user {
+        align-self: flex-end;
+        background: var(--blue);
+        color: #0d1222;
+        border-bottom-right-radius: 4px;
+        font-weight: 500;
+      }
+      .bot {
+        align-self: flex-start;
+        background: var(--ink3);
+        border-bottom-left-radius: 4px;
+      }
+      .tool {
+        align-self: flex-start;
+        font:
+          12.5px ui-monospace,
+          'SF Mono',
+          monospace;
+        color: var(--bone-dim);
+        padding: 4px 10px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        animation: rise 0.2s ease-out;
+      }
+      .tool b {
+        color: var(--blue);
+        font-weight: 600;
+      }
+      .tool.err {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      .tool.err b {
+        color: var(--red);
+      }
+      .typing {
+        align-self: flex-start;
+        color: var(--muted);
+        font-size: 14px;
+        display: none;
+      }
+      .typing.on {
+        display: block;
+      }
+      .typing span {
+        animation: blink 1.2s infinite;
+      }
+      form {
+        display: flex;
+        gap: 10px;
+        padding: 14px;
+        border-top: 1px solid var(--line);
+      }
+      form input {
+        flex: 1;
+        background: var(--ink);
+        color: var(--bone);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 15px;
+        outline: none;
+      }
+      form input:focus {
+        border-color: var(--blue);
+      }
+      form button {
+        background: var(--bone);
+        color: var(--ink);
+        border: 0;
+        border-radius: 12px;
+        padding: 0 18px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .hint {
+        padding: 0 18px 12px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+
+      /* board */
+      #board {
+        flex: 1;
+        overflow: hidden;
+        display: grid;
+        align-content: start;
+        grid-template-columns: 56px repeat(var(--cols, 3), 1fr);
+        position: relative;
+        padding: 8px 14px 14px 0;
+      }
+      .col-h {
+        text-align: center;
+        font-weight: 700;
+        padding: 6px 0 8px;
+        position: sticky;
+        top: 0;
+      }
+      .hours {
+        position: relative;
+      }
+      .hours div {
+        position: absolute;
+        right: 8px;
+        font:
+          11px ui-monospace,
+          monospace;
+        color: var(--muted);
+        transform: translateY(-50%);
+      }
+      .col {
+        position: relative;
+        border-left: 1px solid var(--line);
+      }
+      .col .grid {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 1px dashed #2a2d39;
+      }
+      .col .off {
+        position: absolute;
+        left: 0;
+        right: 0;
+        background: repeating-linear-gradient(135deg, #191b22 0 6px, #16181e 6px 12px);
+      }
+      .appt {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        border-radius: 8px;
+        padding: 3px 8px;
+        font-size: 12px;
+        overflow: hidden;
+        background: #3a3d4b;
+        color: var(--bone-dim);
+        border: 1px solid #4a4e60;
+        transition: all 0.4s ease;
+      }
+      .appt.mine {
+        background: var(--bone);
+        color: var(--ink);
+        border-color: var(--bone);
+        font-weight: 600;
+        box-shadow: 0 0 0 3px rgba(239, 230, 210, 0.18);
+      }
+      .appt.held {
+        background: rgba(242, 179, 61, 0.15);
+        color: var(--amber);
+        border: 1.5px dashed var(--amber);
+        animation: pulse 1.4s infinite;
+        font-weight: 600;
+      }
+      .appt.cancelled {
+        opacity: 0;
+      }
+      .appt .st {
+        font:
+          10px ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        opacity: 0.85;
+      }
+      .ghost {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        border-radius: 8px;
+        border: 2px solid var(--red);
+        background: rgba(255, 90, 95, 0.18);
+        color: var(--red);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 8px;
+        animation: shake 0.5s ease 2;
+        z-index: 3;
+      }
+      #toast {
+        position: absolute;
+        left: 50%;
+        bottom: 26px;
+        transform: translate(-50%, 30px);
+        opacity: 0;
+        transition: all 0.35s ease;
+        background: #2a1416;
+        border: 1.5px solid var(--red);
+        color: var(--bone);
+        padding: 12px 18px;
+        border-radius: 14px;
+        z-index: 5;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      #toast.on {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      #toast b {
+        color: var(--red);
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        padding: 0 18px 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .legend i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+
+      /* inbox */
+      #inbox {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .mail {
+        background: var(--ink3);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        animation: drop 0.4s ease-out;
+      }
+      .mail .from {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mail .subj {
+        font-weight: 700;
+        margin: 2px 0 6px;
+      }
+      .mail .body {
+        font-size: 13.5px;
+        color: var(--bone-dim);
+      }
+      .mail .code {
+        display: inline-block;
+        margin-top: 8px;
+        font:
+          700 22px ui-monospace,
+          'SF Mono',
+          monospace;
+        letter-spacing: 4px;
+        color: var(--ink);
+        background: var(--amber);
+        padding: 4px 12px;
+        border-radius: 8px;
+      }
+      .mail.new {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px rgba(242, 179, 61, 0.15);
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+        margin-top: 40px;
+        line-height: 1.8;
+      }
+      .empty .skull {
+        font-size: 34px;
+        display: block;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes drop {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes pulse {
+        50% {
+          box-shadow: 0 0 0 5px rgba(242, 179, 61, 0.18);
+        }
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.2;
+        }
+      }
+      @keyframes shake {
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="/logo.svg" alt="" />
+      <span class="name">Barbería Sombra</span>
+      <span class="tag">Madrid · book by chatting with our agent</span>
+      <span class="pill">agent books via <b>Bookbone MCP</b> · hold → your code → booking</span>
+    </header>
+    <main>
+      <section>
+        <h2>Chat with the booking agent <span class="sub">Claude + Bookbone tools</span></h2>
+        <div id="log">
+          <div class="msg bot" id="greet"></div>
+          <div class="typing" id="typing">agent is thinking<span>…</span></div>
+        </div>
+        <form id="f">
+          <input
+            id="q"
+            autocomplete="off"
+            placeholder="e.g. Book me a men's cut Wednesday at 10:00"
+          /><button>Send</button>
+        </form>
+      </section>
+      <section>
+        <h2>The shop's day <span class="sub" id="day">Wednesday 9 December 2026</span></h2>
+        <div class="legend">
+          <span><i style="background: #3a3d4b"></i>booked</span
+          ><span><i style="background: var(--amber)"></i>held, waiting for the customer's code</span
+          ><span><i style="background: var(--bone)"></i>booked via chat</span>
+        </div>
+        <div id="board"></div>
+        <div id="toast"></div>
+      </section>
+      <section>
+        <h2>Your inbox <span class="sub" id="inboxaddr"></span></h2>
+        <div id="inbox">
+          <div class="empty" id="empty">
+            <span class="skull">🕸️</span>Nothing yet.<br />Confirmation codes land here.
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      let TZ = 'Europe/Madrid';
+      let NAMES = {};
+      let RULES = {};
+      let HOURS = {};
+      let START = 9,
+        END = 20;
+      let RESOURCE = 'barber';
+      let BUSINESS = '';
+      let day = '2026-12-09';
+      let staff = [],
+        board = [],
+        lastTool = null;
+      const $ = (s) => document.querySelector(s);
+      const fmtDay = (d) =>
+        new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          timeZone: TZ,
+        });
+      const local = (iso) => {
+        // Without an offset the engine reads a start as local time in the business time zone.
+        const bare = iso.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(:\d{2}(\.\d+)?)?$/);
+        if (bare) return { date: bare[1], h: +bare[2], m: +bare[3], hm: `${bare[2]}:${bare[3]}` };
+        const p = new Intl.DateTimeFormat('en-CA', {
+          timeZone: TZ,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).formatToParts(new Date(iso));
+        const g = (t) => p.find((x) => x.type === t).value;
+        return {
+          date: `${g('year')}-${g('month')}-${g('day')}`,
+          h: +g('hour'),
+          m: +g('minute'),
+          hm: `${g('hour')}:${g('minute')}`,
+        };
+      };
+      const yOf = (h, m) =>
+        (h - START + m / 60) *
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour'));
+      const hm = (s) => s.split(':').map(Number);
+
+      function drawBoard() {
+        const el = $('#board');
+        el.innerHTML =
+          '<div></div>' + staff.map((s) => `<div class="col-h">${NAMES[s] ?? s}</div>`).join('');
+        const hours = document.createElement('div');
+        hours.className = 'hours';
+        for (let h = START; h <= END; h++) {
+          const d = document.createElement('div');
+          d.style.top = yOf(h, 0) + 'px';
+          d.textContent = `${String(h).padStart(2, '0')}:00`;
+          hours.appendChild(d);
+        }
+        el.appendChild(hours);
+        const dow = new Date(day + 'T12:00:00Z').getUTCDay();
+        HOURS = Object.fromEntries(
+          staff.map((s) => [
+            s,
+            (RULES[s] || [])
+              .filter((r) => r.dayOfWeek === dow)
+              .map((r) => [r.startLocalTime, r.endLocalTime])
+              .sort(),
+          ]),
+        );
+        el.style.setProperty('--cols', staff.length);
+        for (const s of staff) {
+          const col = document.createElement('div');
+          col.className = 'col';
+          col.dataset.staff = s;
+          col.style.height = yOf(END, 0) + 'px';
+          let cursor = [START, 0];
+          for (const [a, b] of [...(HOURS[s] ?? []), [`${END}:00`, `${END}:00`]]) {
+            const [ah, am] = hm(a);
+            const off = document.createElement('div');
+            off.className = 'off';
+            off.style.top = yOf(...cursor) + 'px';
+            off.style.height = Math.max(0, yOf(ah, am) - yOf(...cursor)) + 'px';
+            col.appendChild(off);
+            cursor = hm(b);
+          }
+          for (let h = START; h <= END; h++) {
+            const g = document.createElement('div');
+            g.className = 'grid';
+            g.style.top = yOf(h, 0) + 'px';
+            col.appendChild(g);
+          }
+          el.appendChild(col);
+        }
+        for (const e of board) {
+          for (const b of e.blocks) {
+            const s = local(b.start),
+              t = local(b.end);
+            if (s.date !== day) continue;
+            const col = el.querySelector(`.col[data-staff="${b.staff}"]`);
+            if (!col) continue;
+            if (e.status === 'cancelled' || e.status === 'expired') continue;
+            const a = document.createElement('div');
+            const held = e.status === 'held';
+            a.className = 'appt' + (held ? ' held' : e.seed ? '' : ' mine');
+            a.style.top = yOf(s.h, s.m) + 'px';
+            a.style.height = Math.max(26, yOf(t.h, t.m) - yOf(s.h, s.m) - 2) + 'px';
+            a.innerHTML = `<div class="st">${s.hm} · ${held ? 'held · waiting for code' : 'booked'}${e.seed ? '' : ' · ' + esc(e.customer)}</div>`;
+            col.appendChild(a);
+          }
+        }
+        $('#day').textContent = fmtDay(day);
+      }
+
+      function rejectGhost(input) {
+        if (!input || !input.start) return;
+        const s = local(input.start);
+        if (s.date !== day) {
+          day = s.date;
+          drawBoard();
+        }
+        const who = (input.staffAssignments || [])[0];
+        const col = $(`.col[data-staff="${who}"]`) || $('.col');
+        const g = document.createElement('div');
+        g.className = 'ghost';
+        g.style.top = yOf(s.h, s.m) + 'px';
+        g.style.height = '34px';
+        g.textContent = `✕ ${s.hm} already taken`;
+        col.appendChild(g);
+        const toast = $('#toast');
+        toast.innerHTML = `💀 <b>Two bones can't share a joint.</b> ${NAMES[who] ?? 'That ' + RESOURCE} is already booked at ${s.hm}.`;
+        toast.classList.add('on');
+        setTimeout(() => {
+          toast.classList.remove('on');
+          g.remove();
+        }, 6000);
+      }
+
+      function add(cls, html) {
+        const d = document.createElement('div');
+        d.className = cls;
+        d.innerHTML = html;
+        $('#log').insertBefore(d, $('#typing'));
+        $('#log').scrollTop = 1e9;
+        return d;
+      }
+      const esc = (t) =>
+        t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+      function addMail(m) {
+        $('#empty')?.remove();
+        document.querySelectorAll('.mail.new').forEach((x) => x.classList.remove('new'));
+        const code = (m.body.match(/confirmation code is (\S+?)\./) || [])[1];
+        const d = document.createElement('div');
+        d.className = 'mail' + (code ? ' new' : '');
+        d.innerHTML =
+          `<div class="from">From: ${esc(BUSINESS)} · to ${esc(m.to)}</div><div class="subj">${esc(m.subject)}</div>` +
+          `<div class="body">${esc(code ? "Use this code to confirm your appointment. Your agent can't confirm without it." : m.body.replace(/appointment \w+ /, 'appointment '))}</div>` +
+          (code ? `<div class="code" data-code="${code}">${code}</div>` : '');
+        $('#inbox').prepend(d);
+      }
+
+      const es = new EventSource('/events');
+      es.addEventListener('init', (e) => {
+        const d = JSON.parse(e.data);
+        const pg = d.page;
+        TZ = pg.timeZone;
+        START = pg.startHour;
+        END = pg.endHour;
+        RESOURCE = pg.resource;
+        BUSINESS = pg.name;
+        day = pg.day;
+        NAMES = Object.fromEntries(d.staff.map((x) => [x.id, x.name]));
+        RULES = Object.fromEntries(d.staff.map((x) => [x.id, x.hours]));
+        staff = d.staff.map((x) => x.id);
+        document.title = `${pg.name} · booked by agents, powered by Bookbone`;
+        document.querySelector('header .name').textContent = pg.name;
+        document.querySelector('header .tag').textContent = pg.tagline;
+        document.querySelector('#greet').textContent =
+          `Hi! I'm the booking agent for ${pg.name}. Tell me what you'd like and when, and I'll hold it for you.`;
+        document.querySelector('#q').placeholder = pg.placeholder;
+        document.querySelector('#inboxaddr').textContent = pg.inbox;
+        board = d.board;
+        drawBoard();
+        d.inbox.forEach(addMail);
+      });
+      es.addEventListener('board', (e) => {
+        board = JSON.parse(e.data);
+        const fresh = board.filter((x) => !x.seed && x.status !== 'cancelled').pop();
+        if (fresh) day = local(fresh.blocks[0].start).date;
+        drawBoard();
+      });
+      es.addEventListener('email', (e) => addMail(JSON.parse(e.data)));
+      es.addEventListener('assistant', (e) => add('msg bot', esc(JSON.parse(e.data).text)));
+      es.addEventListener('tool', (e) => {
+        const d = JSON.parse(e.data);
+        lastTool = d;
+        add('tool', `⚙ MCP · <b>${d.name}</b>`);
+      });
+      es.addEventListener('toolResult', (e) => {
+        const d = JSON.parse(e.data);
+        if (d.isError) {
+          add('tool err', `✕ <b>${d.name}</b> → ${d.errorCode || 'error'}`);
+          if (d.errorCode === 'SLOT_UNAVAILABLE' && lastTool) rejectGhost(lastTool.input);
+        }
+      });
+      es.addEventListener('busy', (e) => $('#typing').classList.toggle('on', JSON.parse(e.data)));
+
+      $('#f').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const text = $('#q').value.trim();
+        if (!text) return;
+        $('#q').value = '';
+        add('msg user', esc(text));
+        await fetch('/chat', { method: 'POST', body: JSON.stringify({ text }) });
+      });
+    </script>
+  </body>
+</html>

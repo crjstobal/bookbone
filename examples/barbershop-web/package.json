@@ -1,0 +1,16 @@
+{
+  "name": "@bookbone/example-barbershop-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo web UI for the barbershop example: chat with a Claude agent that books through the Bookbone MCP server, next to a live board of the day.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "tsx server.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "@bookbone/core": "0.1.0",
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}

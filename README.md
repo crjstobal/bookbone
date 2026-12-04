@@ -36,6 +36,8 @@ npm run mcp:restaurant
 
 To connect one to Kiro, copy the `mcp.json` example from [packages/mcp/README.md](packages/mcp/README.md#connect-kiro). The demo emails (with the confirmation code) are printed on the server's standard error, so you play the customer. More in the [barbershop README](examples/barbershop/README.md) and the [consultant README](examples/consultant/README.md) and the [restaurant README](examples/restaurant/README.md).
 
+To watch an agent book in a browser, `ANTHROPIC_API_KEY=... npm run web:barbershop` opens a chat with a Claude agent that books through the MCP server, next to a live board of the day (`BOOKBONE_EXAMPLE=restaurant` for the restaurant). This demo page was built with Claude Code; see [examples/barbershop-web](examples/barbershop-web/README.md).
+
 ## The five booking invariants
 
 These never break. The rules are in [.kiro/steering/booking-invariants.md](.kiro/steering/booking-invariants.md). All paths are relative to the repository root.
