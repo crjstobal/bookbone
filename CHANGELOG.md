@@ -32,3 +32,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - npm workspaces now include `examples/*`.
 - ADR 0006 clarified: MCP tools require `idempotencyKey` as an explicit argument on every mutating call. A missing key returns `INVALID_INPUT` instead of a server-generated key.
+- Barbershop demo output (`npm run dev`): emails for the seed appointments are no longer printed (step 1 shows only their count), and each step prints the emails it sent indented under its result, instead of all emails before the report.
+- MCP: `reschedule_booking` and `reschedule_as_owner` now return `end` as start plus the service durations, without buffers, matching `get_availability` and `book_as_owner`. Before, it included the service buffer.

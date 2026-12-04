@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "bookbone-barbershop": {
+      "command": "npx",
+      "args": [
+        "tsx",
+        "packages/mcp/bin/server.ts",
+        "--config",
+        "examples/barbershop/src/bookbone.config.ts",
+        "--seed",
+        "examples/barbershop/src/seed.ts"
+      ],
+      "env": {
+        "BOOKBONE_MCP_OUTBOX_FILE": ".bookbone-outbox.log"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
