@@ -271,7 +271,47 @@ describe('confirmHold', () => {
 
     // Code is invalidated (Req 8.7).
     const later = await confirmHold(env.deps, conf(h.id, { confirmationCode: h.code }));
-    expect(!later.ok && later.error.details?.status).toBe('confirmed');
+    // The spent code no longer authorizes, so the status is not revealed (Req 8.3, 11.9).
+    expect(!later.ok && later.error.code).toBe('UNAUTHORIZED');
+    expect(!later.ok && later.error.details).toBeUndefined();
+    // The owner may still learn the specific state.
+    const owner = await confirmHold(env.deps, conf(h.id, { ownerCredential: OWNER }));
+    expect(!owner.ok && owner.error.details?.status).toBe('confirmed');
+  });
+
+  it('does not reveal existence or status to callers without a valid owner credential (Req 8.3, 8.11)', async () => {
+    const env = await setup();
+    const real = await held(env);
+    const wrong = { confirmationCode: 'WRONGCODE' };
+    const onHeld = await confirmHold(env.deps, conf(real.id, wrong));
+    const onUnknown = await confirmHold(env.deps, conf('nope', wrong));
+    expect(!onUnknown.ok && onUnknown.error.code).toBe('UNAUTHORIZED');
+    expect(!onUnknown.ok && onUnknown.error).toEqual(!onHeld.ok && onHeld.error);
+    // Only the real hold counts the failed attempt.
+    expect((await env.storage.getHold(real.id))?.failedAttempts).toBe(1);
+    expect(await env.storage.getHold('nope' as HoldId)).toBeUndefined();
+
+    // Wrong credential on a confirmed hold.
+    await confirmHold(env.deps, conf(real.id, { confirmationCode: real.code }));
+    for (const creds of [wrong, { ownerCredential: 'nope' }, {}]) {
+      const r = await confirmHold(env.deps, conf(real.id, creds));
+      expect(!r.ok && r.error).toEqual(!onHeld.ok && onHeld.error);
+    }
+
+    // A valid owner credential still gets the specific errors.
+    const ownerUnknown = await confirmHold(env.deps, conf('nope', { ownerCredential: OWNER }));
+    expect(!ownerUnknown.ok && ownerUnknown.error.details?.reason).toBe('HOLD_NOT_FOUND');
+    const ownerDone = await confirmHold(env.deps, conf(real.id, { ownerCredential: OWNER }));
+    expect(!ownerDone.ok && ownerDone.error.details?.reason).toBe('HOLD_NOT_HELD');
+  });
+
+  it('does not reveal expiry to a wrong code and never counts it (Req 8.5)', async () => {
+    const env = await setup();
+    const h = await held(env);
+    env.setNow(h.expiresAt);
+    const r = await confirmHold(env.deps, conf(h.id, { confirmationCode: 'WRONGCODE' }));
+    expect(!r.ok && r.error.code).toBe('UNAUTHORIZED');
+    expect((await env.storage.getHold(h.id))?.failedAttempts).toBe(0);
   });
 
   it('accepts a valid Owner_Credential and rejects a missing or wrong one (Req 8.2, 8.3, 9.2)', async () => {
@@ -430,7 +470,9 @@ describe('Property 5: An unconfirmed hold never counts as a booking; an expired 
           expect((await env.storage.getHold(h.id))?.status).toBe('confirmed');
           // Second confirmation after success is rejected and changes nothing.
           const second = await confirmHold(env.deps, conf(h.id, creds));
-          expect(!second.ok && second.error.details?.status).toBe('confirmed');
+          // Only the owner learns the status; a spent code gets UNAUTHORIZED.
+          if (viaOwner) expect(!second.ok && second.error.details?.status).toBe('confirmed');
+          else expect(!second.ok && second.error.code).toBe('UNAUTHORIZED');
           expect(await env.storage.listActiveBlocks('ana' as never, WINDOW)).toEqual(before);
         } else {
           // At or after the expiry instant: confirmation is rejected, nothing is created.

@@ -443,6 +443,37 @@ function credentialFingerprint(deps: HoldDeps, c: Credentials): Record<string, u
   };
 }
 
+/** Hash compared against when no real Hold exists, so unknown ids cost the same as real ones. */
+const DUMMY_HASH = hashSecret('bookbone:dummy-confirmation-code');
+
+/**
+ * Runs before any existence or status check. A caller without a valid Owner_Credential learns
+ * nothing about the id: unknown, confirmed and cancelled Holds all answer UNAUTHORIZED, and an
+ * expired (or expiring) Hold only reveals its state to the holder of the correct code
+ * (Req 8.3, 8.11, 11.9, security.md). The failed-attempts counter is not touched here.
+ */
+function gateUnauthenticated(
+  hold: Hold | undefined,
+  c: Credentials,
+  ownerValid: boolean,
+  nowSec: number,
+): void {
+  if (ownerValid) return;
+  const live = hold?.status === 'held' || hold?.status === 'expired';
+  const codeOk = verifySecret(
+    c.confirmationCode ?? '',
+    live ? hold.confirmationCodeHash : DUMMY_HASH,
+  );
+  if (!live) throw unauthorizedHold();
+  // A held, unexpired Hold goes on to authorize() (counts wrong codes). Expiry is only
+  // disclosed to the right code holder and never counts as a failed attempt (Req 8.5).
+  const expired = hold.status === 'expired' || isExpired(hold, nowSec);
+  if (expired && !(c.confirmationCode !== undefined && codeOk)) throw unauthorizedHold();
+}
+
+const unauthorizedHold = (): Unstored =>
+  new Unstored({ code: 'UNAUTHORIZED', message: 'The credential is not valid.' });
+
 /**
  * Authorizes a code or Owner_Credential for a `held`, unexpired Hold (Req 8.2-8.6, 11.10).
  * The attempt limit applies to every request (even with a correct code). A wrong code adds 1
@@ -495,6 +526,9 @@ export async function confirmHold(
   const now = clock.value;
   const nowSec = epochSeconds(now);
   const holdId = req.value.holdId as HoldId;
+  const ownerValid =
+    req.value.ownerCredential !== undefined &&
+    verifyOwnerCredential(req.value.ownerCredential, deps.ownerCredential);
 
   const outcome = await runOp<ConfirmHoldResult>(
     deps,
@@ -509,6 +543,7 @@ export async function confirmHold(
         });
 
       const hold = await deps.storage.getHold(holdId);
+      gateUnauthenticated(hold, req.value, ownerValid, nowSec);
       if (hold?.status === 'expired') {
         return fail('HOLD_EXPIRED', 'The Hold expired.', { holdId });
       }
@@ -614,11 +649,8 @@ export async function cancelHold(
         throw new Unstored({ code: 'UNAUTHORIZED', message: 'The credential is not valid.' });
       }
       const hold = await deps.storage.getHold(holdId);
+      gateUnauthenticated(hold, req.value, ownerValid, nowSec);
       if (hold === undefined) return err(notConfirmable(undefined, holdId));
-      if (hold.status === 'confirmed' && !ownerValid) {
-        // That id is a confirmed Booking: do not reveal its status.
-        throw new Unstored({ code: 'UNAUTHORIZED', message: 'The credential is not valid.' });
-      }
       if (hold.status !== 'held') return err(notConfirmable(hold, holdId));
       if (isExpired(hold, nowSec)) {
         await expireHold(deps.storage, hold);

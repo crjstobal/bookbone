@@ -111,6 +111,26 @@ function fingerprint(deps: BookingDeps, c: Presented): Record<string, unknown> {
   };
 }
 
+const DUMMY_HASH = hashSecret('bookbone:dummy-management-token');
+
+/**
+ * Runs before the existence and status checks. Without a valid Owner_Credential, an unknown id
+ * and a Booking that is not `confirmed` both answer UNAUTHORIZED, so the caller learns neither
+ * that the id exists nor its status (Req 11.8, 12.9, security.md).
+ */
+function gateUnauthenticated(deps: BookingDeps, booking: Booking | undefined, c: Presented): void {
+  if (
+    c.ownerCredential !== undefined &&
+    verifyOwnerCredential(c.ownerCredential, deps.ownerCredential)
+  ) {
+    return;
+  }
+  if (booking?.status !== 'confirmed') {
+    verifySecret(c.managementToken ?? '', DUMMY_HASH);
+    throw unauthorized();
+  }
+}
+
 /**
  * Accepts a valid Owner_Credential, or the Management_Token of this Booking provided no
  * Confirmation_Code is presented (Req 11.8, 12.8, 12.9). Never reveals the Booking_Status.
@@ -315,6 +335,7 @@ export async function cancelBooking(
       if (!config) return noConfig();
 
       const booking = await deps.storage.getBooking(bookingId);
+      gateUnauthenticated(deps, booking, req.value);
       if (booking?.status !== 'confirmed') return err(bookingProblem(booking, bookingId));
       authorizeBooking(deps, booking, req.value);
 
@@ -374,6 +395,7 @@ export async function reschedule(
     now,
     async () => {
       const booking = await deps.storage.getBooking(bookingId);
+      gateUnauthenticated(deps, booking, req.value);
       if (booking?.status !== 'confirmed') return err(bookingProblem(booking, bookingId));
       authorizeBooking(deps, booking, req.value);
 

@@ -144,7 +144,39 @@ describe('cancelBooking', () => {
       managementToken: token,
       idempotencyKey: key(),
     });
-    expect(!again.ok && again.error.details?.status).toBe('cancelled');
+    // The old token proves nothing now, so the status is not revealed (Req 11.8).
+    expect(!again.ok && again.error.code).toBe('UNAUTHORIZED');
+    expect(!again.ok && again.error.details).toBeUndefined();
+    const owner = await cancelBooking(env.deps, {
+      id,
+      ownerCredential: OWNER,
+      idempotencyKey: key(),
+    });
+    expect(!owner.ok && owner.error.details?.status).toBe('cancelled');
+  });
+
+  it('answers an unknown id like a real one for callers without the owner credential', async () => {
+    const env = await setup();
+    const { id } = await booked(env);
+    const real = await cancelBooking(env.deps, {
+      id,
+      managementToken: 'wrong',
+      idempotencyKey: key(),
+    });
+    const unknown = await cancelBooking(env.deps, {
+      id: 'nope',
+      managementToken: 'wrong',
+      idempotencyKey: key(),
+    });
+    expect(!unknown.ok && unknown.error).toEqual(!real.ok && real.error);
+    expect(!unknown.ok && unknown.error.code).toBe('UNAUTHORIZED');
+    const resched = await reschedule(env.deps, {
+      bookingId: 'nope',
+      newStart: '2026-06-01T09:00:00Z',
+      managementToken: 'wrong',
+      idempotencyKey: key(),
+    });
+    expect(!resched.ok && resched.error.code).toBe('UNAUTHORIZED');
   });
 
   it('accepts the owner credential and rejects a code or wrong token without revealing status', async () => {
