@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Barbershop logo">
+  <circle cx="32" cy="32" r="30" fill="#1f2937"/>
+  <rect x="26" y="12" width="12" height="40" rx="6" fill="#f9fafb"/>
+  <path d="M26 22l12 6M26 32l12 6M26 42l12 6" stroke="#b45309" stroke-width="3"/>
+</svg>

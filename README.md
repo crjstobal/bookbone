@@ -30,6 +30,8 @@ npm run lint
 npm run typecheck
 ```
 
+Try the [barbershop example](examples/barbershop/README.md) with `npm run dev`. It needs no AWS account and no keys.
+
 Architecture decisions live in [docs/adr/](docs/adr/). Project rules for Kiro live in [.kiro/steering/](.kiro/steering/).
 
 ## License
