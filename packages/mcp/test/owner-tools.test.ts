@@ -273,6 +273,7 @@ describe('owner tools', () => {
     expect(moved.isError).toBe(false);
     expect(moved.data['status']).toBe('confirmed');
     expect(moved.data['start']).toBe(b.start);
+    expect(moved.data['end']).toBe(b.end);
 
     const cancelled = await p.call('cancel_as_owner', {
       id: bookingId,

@@ -1,7 +1,7 @@
 // Tool dispatcher: validates a tool call, calls the public BookingEngine facade, maps the
 // Result to a tool output or a ToolError. SDK-independent: no MCP SDK import. It never reads
 // storage, never synthesizes an idempotencyKey and never compares an Owner_Key itself.
-import type { BookingEngine, BookingError, Result, Slot } from '@bookbone/core';
+import type { AppointmentBlock, BookingEngine, BookingError, Result, Slot } from '@bookbone/core';
 import type { LoadedConfig } from './config-loader.js';
 import {
   internalError,
@@ -123,6 +123,26 @@ function slotOut(slot: Slot): ToolOutput {
   };
 }
 
+/**
+ * End of the last service Duration, without its trailing Buffer, as `get_availability` reports it.
+ * The engine returns blocks whose end includes the Buffer and does not name the services, so the
+ * last service is matched by block length and eligible staff. When no service matches, the block end is returned.
+ */
+function unbufferedEnd(
+  ctx: DispatchContext,
+  blocks: readonly AppointmentBlock[],
+): string | undefined {
+  const last = blocks[blocks.length - 1];
+  if (last === undefined) return undefined;
+  const lengthMinutes = (Date.parse(last.end) - Date.parse(last.start)) / 60_000;
+  const match = ctx.config.engineConfig.services.find(
+    (svc) =>
+      svc.durationMinutes + svc.bufferMinutes === lengthMinutes &&
+      svc.eligibleStaff.includes(last.staffMemberId),
+  );
+  // Same format as the engine instants (no milliseconds), so it equals the slot end.
+  return iso(Date.parse(last.end) - (match?.bufferMinutes ?? 0) * 60_000).replace('.000Z', 'Z');
+}
 function listServices(config: LoadedConfig): ToolOutput {
   const { engineConfig, catalogPresentation } = config;
   return {
@@ -324,14 +344,14 @@ async function execute(ctx: DispatchContext, name: string, value: unknown): Prom
         ...(owner ? { ownerCredential: v.ownerKey } : { managementToken: v.managementToken }),
       });
       if (!r.ok) return fail(r) as ToolOutcome;
-      const last = r.value.blocks[r.value.blocks.length - 1];
+      const end = unbufferedEnd(ctx, r.value.blocks);
       return {
         ok: true,
         value: {
           bookingId: r.value.bookingId,
           status: 'confirmed',
           start: r.value.start,
-          end: last?.end ?? r.value.start,
+          end: end ?? r.value.start,
           businessTimeZone: zone,
           staffAssignments: [...r.value.staffAssignments],
         },

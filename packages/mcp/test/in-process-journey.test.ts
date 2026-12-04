@@ -104,6 +104,9 @@ describe('in-process customer journey', () => {
     expect(moved.isError).toBe(false);
     expect(moved.data['status']).toBe('confirmed');
     expect(moved.data['start']).toBe(target.start);
+    // `end` excludes the 5 minute buffer: it is start plus 15 minutes and equals the slot end.
+    expect(Date.parse(stringField(moved.data, 'end')) - Date.parse(target.start)).toBe(15 * 60_000);
+    expect(moved.data['end']).toBe(target.end);
     expect(moved.data['managementToken']).toBeUndefined();
 
     // The original slot is free again after the move.
