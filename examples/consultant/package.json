@@ -1,0 +1,14 @@
+{
+  "name": "@bookbone/example-consultant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bookbone example for the services booking model: a fictional strategy-consulting studio in Los Angeles.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "demo": "tsx src/demo.ts"
+  },
+  "dependencies": {
+    "@bookbone/core": "0.1.0"
+  }
+}
