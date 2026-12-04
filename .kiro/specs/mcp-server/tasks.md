@@ -167,7 +167,7 @@ The three fast-check properties from the design are their own sub-tasks, placed 
     - Add a link to `packages/mcp/README.md` in the root `README.md`.
     - _Requirements: 12.6, 12.7_
 
-- [-] 14. Final checkpoint - Ensure all tests pass
+- [x] 14. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
   - Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run format:check` from the root, confirm `npm ci` resolves from the lockfile, and confirm `git status` shows no change under `packages/core` or `examples/barbershop`.
   - _Requirements: 1.7, 11.1, 11.13_

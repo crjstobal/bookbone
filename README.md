@@ -4,7 +4,9 @@ An open-source booking skeleton for one small business (a barbershop, a studio, 
 
 Agents book safely because an agent can only create a **hold**. A hold blocks the slot, but only the customer's emailed confirmation code (or the owner's API key) turns it into a confirmed booking ([ADR 0004](docs/adr/0004-hold-then-confirm.md)). The engine never double books, handles DST, and answers a repeated request with the same result, and each of those rules has property-based tests.
 
-> Status: v0.1.0, early. The booking engine, the MCP server and the barbershop example work. The API, web page, DynamoDB adapter and the other two examples are not built yet (see [What is not built yet](#what-is-not-built-yet)). See [CHANGELOG.md](CHANGELOG.md).
+The repo ships two distinct applications on the same skeleton and the same engine: **Barbería Sombra**, a barbershop in `Europe/Madrid` ([examples/barbershop](examples/barbershop/README.md)), and **Atlas Strategy Studio**, a consultant in `America/Los_Angeles` ([examples/consultant](examples/consultant/README.md)). Each has its own config, seed data, branding and demo, and they share no code.
+
+> Status: v0.1.0, early. The booking engine, the MCP server and the barbershop and consultant examples work. The API, web page, DynamoDB adapter and the other two examples are not built yet (see [What is not built yet](#what-is-not-built-yet)). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start (no accounts, no keys)
 
@@ -14,15 +16,17 @@ Requires Node 22 and npm 10.
 npm ci                     # install the pinned dependencies
 npm test                   # run all tests once
 npm run dev                # barbershop demo: hold, confirm, reschedule, cancel, double-booking rejected
+npm run demo:consultant    # consultant demo (Atlas Strategy Studio), same flow
 ```
 
 To let an AI agent book, start the MCP server over stdio:
 
 ```bash
 npm run mcp:barbershop
+npm run mcp:consultant
 ```
 
-To connect it to Kiro, copy the `mcp.json` example from [packages/mcp/README.md](packages/mcp/README.md#connect-kiro). The demo emails (with the confirmation code) are printed on the server's standard error, so you play the customer. More in the [barbershop README](examples/barbershop/README.md).
+To connect one to Kiro, copy the `mcp.json` example from [packages/mcp/README.md](packages/mcp/README.md#connect-kiro). The demo emails (with the confirmation code) are printed on the server's standard error, so you play the customer. More in the [barbershop README](examples/barbershop/README.md) and the [consultant README](examples/consultant/README.md).
 
 ## The five booking invariants
 
@@ -43,6 +47,7 @@ The project was developed spec-first. Each spec in `.kiro/specs/<name>/` has `re
 - [`booking-engine-core`](.kiro/specs/booking-engine-core/): the engine in `packages/core` for the services model (availability, buffers, multi-service bookings, holds, confirmation codes, cancel, reschedule, idempotency, DST).
 - [`barbershop-example`](.kiro/specs/barbershop-example/): the barbershop config, seed data, branding and a runnable demo, with no engine logic.
 - [`mcp-server`](.kiro/specs/mcp-server/): the stdio MCP server in `packages/mcp` with six customer tools and four owner tools.
+- [`consultant-example`](.kiro/specs/consultant-example/): the Atlas Strategy Studio config, seed data, branding and demo, a second services-model application with no engine logic.
 
 Kiro also reads project rules from the repo:
 
@@ -59,7 +64,8 @@ packages/
   core/                 booking engine, domain types, ports, in-memory storage, console email
   mcp/                  stdio MCP server (@bookbone/mcp)
 examples/
-  barbershop/           services model: config, seed data, branding, demo
+  barbershop/           services model: Barbería Sombra (Europe/Madrid), config, seed data, branding, demo
+  consultant/           services model: Atlas Strategy Studio (America/Los_Angeles), config, seed data, branding, demo
 docs/adr/               architecture decision records
 .kiro/                  specs, steering, hooks
 .github/workflows/      CI: npm ci, lint, typecheck, tests

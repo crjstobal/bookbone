@@ -23,6 +23,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - MCP server in `packages/mcp` (`@bookbone/mcp`): a stdio server with ten tools. Six customer tools (`list_services`, `get_availability`, `create_booking`, `confirm_booking`, `cancel_booking`, `reschedule_booking`) and four owner tools (`book_as_owner`, `confirm_hold_as_owner`, `cancel_as_owner`, `reschedule_as_owner`) that need the owner API key. See `packages/mcp/README.md`.
 - Root script `npm run mcp:barbershop` to run the MCP server against the barbershop example with no AWS account and no keys.
 - `@modelcontextprotocol/server` and `@modelcontextprotocol/client` as pinned dependencies of `packages/mcp` (ADR 0013).
+- Consultant example in `examples/consultant` (`@bookbone/example-consultant`): Atlas Strategy Studio, a second application on the same engine in the `America/Los_Angeles` time zone. It has its own config, presentation data, branding, seed appointments, local runtime and a demo. It shares no code with the barbershop example and changes neither `packages/core` nor `packages/mcp`.
+- Root scripts `npm run demo:consultant` and `npm run mcp:consultant` to run the consultant demo and the MCP server against it with no AWS account and no keys.
 
 ### Fixed
 
