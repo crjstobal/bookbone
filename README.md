@@ -65,7 +65,7 @@ docs/adr/               architecture decision records
 .github/workflows/      CI: npm ci, lint, typecheck, tests
 ```
 
-`packages/core` depends only on ports (storage, clock, email). Adapters live outside it, and an ESLint rule keeps adapter, network and `Date.now()` imports out of core.
+`packages/core` depends only on ports (storage, clock, email). Adapters live outside it, and ESLint rules keep adapter and network imports and `Date.now()` calls out of core.
 
 Other commands: `npm run lint`, `npm run typecheck`, `npm run format:check`.
 
