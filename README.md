@@ -32,6 +32,8 @@ npm run typecheck
 
 Try the [barbershop example](examples/barbershop/README.md) with `npm run dev`. It needs no AWS account and no keys.
 
+Connect an AI agent through the [MCP server](packages/mcp/README.md) with `npm run mcp:barbershop`.
+
 Architecture decisions live in [docs/adr/](docs/adr/). Project rules for Kiro live in [.kiro/steering/](.kiro/steering/).
 
 ## License

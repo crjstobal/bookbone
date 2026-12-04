@@ -20,6 +20,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Root scripts `npm run dev` and `npm run demo:barbershop` to run the barbershop demo with no AWS account and no keys.
 - `tsx` as a pinned development dependency to run the TypeScript demo (ADR 0012).
 
+- MCP server in `packages/mcp` (`@bookbone/mcp`): a stdio server with ten tools. Six customer tools (`list_services`, `get_availability`, `create_booking`, `confirm_booking`, `cancel_booking`, `reschedule_booking`) and four owner tools (`book_as_owner`, `confirm_hold_as_owner`, `cancel_as_owner`, `reschedule_as_owner`) that need the owner API key. See `packages/mcp/README.md`.
+- Root script `npm run mcp:barbershop` to run the MCP server against the barbershop example with no AWS account and no keys.
+- `@modelcontextprotocol/server` and `@modelcontextprotocol/client` as pinned dependencies of `packages/mcp` (ADR 0013).
+
+### Fixed
+
+- Core: `confirmHold`, `cancelHold`, `cancelBooking` and `reschedule` now check the credential before the id or status. Callers without a valid Owner_Credential get the same `UNAUTHORIZED` for unknown ids and for confirmed, cancelled or spent holds and bookings, so neither the id nor its status is revealed. An expired hold is only reported to the holder of the correct code. The owner credential still gets the specific not-found or wrong-state error. Failed attempts are still counted only for real, active holds.
+
 ### Changed
 
 - npm workspaces now include `examples/*`.
+- ADR 0006 clarified: MCP tools require `idempotencyKey` as an explicit argument on every mutating call. A missing key returns `INVALID_INPUT` instead of a server-generated key.
