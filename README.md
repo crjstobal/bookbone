@@ -4,9 +4,15 @@ An open-source booking skeleton for one small business (a barbershop, a studio, 
 
 Agents book safely because an agent can only create a **hold**. A hold blocks the slot, but only the customer's emailed confirmation code (or the owner's API key) turns it into a confirmed booking ([ADR 0004](docs/adr/0004-hold-then-confirm.md)). The engine never double books, handles DST, and answers a repeated request with the same result, and each of those rules has property-based tests.
 
-The repo ships two distinct applications on the same skeleton and the same engine: **Barbería Sombra**, a barbershop in `Europe/Madrid` ([examples/barbershop](examples/barbershop/README.md)), and **Atlas Strategy Studio**, a consultant in `America/Los_Angeles` ([examples/consultant](examples/consultant/README.md)). Each has its own config, seed data, branding and demo, and they share no code.
+The repo ships three examples on the same skeleton and the same engine. Each has its own config, seed data, branding and demo, and they share no code.
 
-> Status: v0.1.0, early. The booking engine, the MCP server and the barbershop and consultant examples work. The API, web page, DynamoDB adapter and the other two examples are not built yet (see [What is not built yet](#what-is-not-built-yet)). See [CHANGELOG.md](CHANGELOG.md).
+- **Barbería Sombra**, a barbershop in `Europe/Madrid` ([examples/barbershop](examples/barbershop/README.md)): the services model, with staff.
+- **Atlas Strategy Studio**, a consultant in `America/Los_Angeles` ([examples/consultant](examples/consultant/README.md)): the services model, with staff.
+- **Nori Dining**, a restaurant in `Asia/Tokyo` ([examples/restaurant](examples/restaurant/README.md)): tables expressed as resources of the engine, with party-size services that pick eligible tables. It does not support per-booking notes, deposits or table combining.
+
+The classes model (spots, waitlist) is not built.
+
+> Status: v0.1.0, early. The booking engine, the MCP server and the barbershop, consultant and restaurant examples work. The API, web page, DynamoDB adapter and the classes example are not built yet (see [What is not built yet](#what-is-not-built-yet)). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start (no accounts, no keys)
 
@@ -17,6 +23,7 @@ npm ci                     # install the pinned dependencies
 npm test                   # run all tests once
 npm run dev                # barbershop demo: hold, confirm, reschedule, cancel, double-booking rejected
 npm run demo:consultant    # consultant demo (Atlas Strategy Studio), same flow
+npm run demo:restaurant    # restaurant demo (Nori Dining), tables as resources
 ```
 
 To let an AI agent book, start the MCP server over stdio:
@@ -24,9 +31,10 @@ To let an AI agent book, start the MCP server over stdio:
 ```bash
 npm run mcp:barbershop
 npm run mcp:consultant
+npm run mcp:restaurant
 ```
 
-To connect one to Kiro, copy the `mcp.json` example from [packages/mcp/README.md](packages/mcp/README.md#connect-kiro). The demo emails (with the confirmation code) are printed on the server's standard error, so you play the customer. More in the [barbershop README](examples/barbershop/README.md) and the [consultant README](examples/consultant/README.md).
+To connect one to Kiro, copy the `mcp.json` example from [packages/mcp/README.md](packages/mcp/README.md#connect-kiro). The demo emails (with the confirmation code) are printed on the server's standard error, so you play the customer. More in the [barbershop README](examples/barbershop/README.md) and the [consultant README](examples/consultant/README.md) and the [restaurant README](examples/restaurant/README.md).
 
 ## The five booking invariants
 
@@ -48,6 +56,7 @@ The project was developed spec-first. Each spec in `.kiro/specs/<name>/` has `re
 - [`barbershop-example`](.kiro/specs/barbershop-example/): the barbershop config, seed data, branding and a runnable demo, with no engine logic.
 - [`mcp-server`](.kiro/specs/mcp-server/): the stdio MCP server in `packages/mcp` with six customer tools and four owner tools.
 - [`consultant-example`](.kiro/specs/consultant-example/): the Atlas Strategy Studio config, seed data, branding and demo, a second services-model application with no engine logic.
+- [`restaurant-example`](.kiro/specs/restaurant-example/): the Nori Dining config, seed data, branding and demo, with tables expressed as resources and no engine logic.
 
 Kiro also reads project rules from the repo:
 
@@ -66,6 +75,7 @@ packages/
 examples/
   barbershop/           services model: Barbería Sombra (Europe/Madrid), config, seed data, branding, demo
   consultant/           services model: Atlas Strategy Studio (America/Los_Angeles), config, seed data, branding, demo
+  restaurant/           tables as resources: Nori Dining (Asia/Tokyo), config, seed data, branding, demo
 docs/adr/               architecture decision records
 .kiro/                  specs, steering, hooks
 .github/workflows/      CI: npm ci, lint, typecheck, tests
@@ -78,7 +88,8 @@ Other commands: `npm run lint`, `npm run typecheck`, `npm run format:check`.
 ## What is not built yet
 
 - `packages/api` (HTTP API), `packages/web` (booking page, widget, owner dashboard), `packages/storage-dynamodb` and `infra/` (AWS CDK). Today there is only the in-memory storage, so nothing runs on AWS.
-- The **classes** model (weekly schedule, waitlist, passes) and the **tables** model (party size, deposits). `examples/pole-studio` and `examples/restaurant` do not exist.
+- The **classes** model (weekly schedule, spots, waitlist, passes). `examples/pole-studio` does not exist.
+- Table notes (such as allergies), deposits and table combining. The restaurant example models tables as resources only, and the engine stores just the customer's name and email.
 - Add-ons: SES email, Stripe deposits, Google Calendar. Email is console or standard error only.
 - WebMCP, SMS and OAuth login. The last two are deferred to v2.
 - The MCP server has no tool to look up a booking by id.

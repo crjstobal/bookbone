@@ -25,6 +25,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `@modelcontextprotocol/server` and `@modelcontextprotocol/client` as pinned dependencies of `packages/mcp` (ADR 0013).
 - Consultant example in `examples/consultant` (`@bookbone/example-consultant`): Atlas Strategy Studio, a second application on the same engine in the `America/Los_Angeles` time zone. It has its own config, presentation data, branding, seed appointments, local runtime and a demo. It shares no code with the barbershop example and changes neither `packages/core` nor `packages/mcp`.
 - Root scripts `npm run demo:consultant` and `npm run mcp:consultant` to run the consultant demo and the MCP server against it with no AWS account and no keys.
+- Restaurant example in `examples/restaurant` (`@bookbone/example-restaurant`): Nori Dining, a third application on the same engine in the `Asia/Tokyo` time zone. Tables are expressed as resources (eight tables, with party-size services that pick eligible tables), with its own config, presentation data, branding, seed bookings, local runtime and demo. It shares no code with the other examples and changes neither `packages/core` nor `packages/mcp`. Limits: no per-booking notes, no deposit, no table combining.
+- Root scripts `npm run demo:restaurant` and `npm run mcp:restaurant` to run the restaurant demo and the MCP server against it with no AWS account and no keys.
 
 ### Fixed
 
