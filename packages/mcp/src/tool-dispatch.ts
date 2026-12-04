@@ -159,7 +159,10 @@ function listServices(config: LoadedConfig): ToolOutput {
           : {
               displayName: p.displayName,
               description: p.shortDescription,
-              displayPrice: `${p.displayPrice.amount} ${p.displayPrice.currency}`,
+              // Not every business shows a price (the restaurant example has none).
+              ...(p.displayPrice === undefined
+                ? {}
+                : { displayPrice: `${p.displayPrice.amount} ${p.displayPrice.currency}` }),
             }),
       };
     }),

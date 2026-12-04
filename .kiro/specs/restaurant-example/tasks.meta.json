@@ -1,0 +1,267 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold the package, clock/email helpers and branding asset": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413464122
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413472765
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413553778
+      }
+    ],
+    "2.1 Create `src/presentation.ts`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413464801
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413554306
+      }
+    ],
+    "2.2 Create `src/bookbone.config.ts`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413464880
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413555177
+      }
+    ],
+    "2.3 Write unit tests for the configuration": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413464953
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413555743
+      }
+    ],
+    "3.1 Create `src/runtime.ts`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465055
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413559352
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413675103
+      }
+    ],
+    "3.2 Write a unit test for the runtime": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465121
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413675194
+      }
+    ],
+    "4.1 Create `src/seed.ts`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465216
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413675411
+      }
+    ],
+    "4.2 Write unit tests for the seed": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465296
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413676075
+      }
+    ],
+    "5. Checkpoint — ensure configuration, runtime and seed tests pass": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465378
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413676778
+      }
+    ],
+    "6.1 Create `src/demo-flow.ts`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465461
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413680014
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413811421
+      }
+    ],
+    "6.2 Create `src/demo.ts` and add the root scripts": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465549
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413811503
+      }
+    ],
+    "6.3 Write unit tests for the demo flow": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465638
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413811585
+      }
+    ],
+    "6.4 Create `test/architecture.test.ts`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465738
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413812231
+      }
+    ],
+    "7. Checkpoint — ensure demo flow and architecture tests pass": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413465945
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413813005
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413877022
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796416179783
+      }
+    ],
+    "8.1 Write `examples/restaurant/README.md`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413466088
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413817920
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413873399
+      }
+    ],
+    "8.2 Update `CHANGELOG.md` and the root `README.md`": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413466158
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413819519
+      },
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413873506
+      }
+    ],
+    "2. Presentation, branding and engine configuration": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413555829
+      }
+    ],
+    "3. Runtime wiring": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413675285
+      }
+    ],
+    "4. Seed data": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413676140
+      }
+    ],
+    "6. Demo flow, CLI and architecture test": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413812308
+      }
+    ],
+    "8. Documentation": [
+      {
+        "executionId": "9174bb2c-38f0-428e-a4c8-80a463f25996",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413873614
+      }
+    ]
+  }
+}

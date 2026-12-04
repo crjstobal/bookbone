@@ -1,0 +1,526 @@
+{
+  "pbtResults": {
+    "1.5 Write property test for the local-time round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796246156751
+    },
+    "2.3 Write property test for concurrent claims": {
+      "status": "passed",
+      "lastRunTimestamp": 1796246917168
+    },
+    "5.2 Write property test for no overlap per resource": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249578680
+    },
+    "5.3 Write property test for slot duration across clock changes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249662918
+    },
+    "6.2 Write property test for hold expiration and confirmation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796250062519
+    },
+    "6.4 Write property test for cancellation freeing capacity": {
+      "status": "passed",
+      "lastRunTimestamp": 1796250836325
+    },
+    "6.5 Write property test for the authorization gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1796251254364
+    },
+    "8.4 Write property test for idempotent retries": {
+      "status": "passed",
+      "lastRunTimestamp": 1796282503791
+    },
+    "8.5 Write property test for secret and PII non-leakage": {
+      "status": "passed",
+      "lastRunTimestamp": 1796291784341
+    },
+    "8.6 Write property test for nonexistent and ambiguous local times": {
+      "status": "passed",
+      "lastRunTimestamp": 1796292069762
+    }
+  },
+  "executionHistory": {
+    "1.1 Write the date-library ADR and add the dependency": [
+      {
+        "executionId": "f42b9998-c569-48a1-94fb-0a34b975063d",
+        "chatSessionId": "sess_172bfeed-8bad-4e13-8d64-fea41de0019d",
+        "timestamp": 1796245115387
+      },
+      {
+        "executionId": "f42b9998-c569-48a1-94fb-0a34b975063d",
+        "chatSessionId": "sess_172bfeed-8bad-4e13-8d64-fea41de0019d",
+        "timestamp": 1796245390421
+      }
+    ],
+    "1.2 Define shared types, branded primitives, and the error model": [
+      {
+        "executionId": "627a9800-1949-4bc7-8a21-1000d56b2fc1",
+        "chatSessionId": "sess_17596eb2-419a-4936-aa61-2d954bce2093",
+        "timestamp": 1796245412347
+      },
+      {
+        "executionId": "627a9800-1949-4bc7-8a21-1000d56b2fc1",
+        "chatSessionId": "sess_17596eb2-419a-4936-aa61-2d954bce2093",
+        "timestamp": 1796245514428
+      }
+    ],
+    "1.3 Define the three ports": [
+      {
+        "executionId": "8c5579e3-3982-416e-947d-b828b21d0dce",
+        "chatSessionId": "sess_5fb35203-24e4-442b-b62f-5a83c2de468c",
+        "timestamp": 1796245536064
+      },
+      {
+        "executionId": "8c5579e3-3982-416e-947d-b828b21d0dce",
+        "chatSessionId": "sess_5fb35203-24e4-442b-b62f-5a83c2de468c",
+        "timestamp": 1796245899520
+      }
+    ],
+    "1.4 Implement the `time/` module on top of `temporal-polyfill`": [
+      {
+        "executionId": "d8894ced-a722-41a5-8cb7-48ba3f533c5e",
+        "chatSessionId": "sess_53a549ca-e804-4730-9c89-4710ac64524c",
+        "timestamp": 1796245963002
+      },
+      {
+        "executionId": "d8894ced-a722-41a5-8cb7-48ba3f533c5e",
+        "chatSessionId": "sess_53a549ca-e804-4730-9c89-4710ac64524c",
+        "timestamp": 1796246082489
+      }
+    ],
+    "1. Foundation: ADR, shared types, ports, and the time module": [
+      {
+        "executionId": "d8894ced-a722-41a5-8cb7-48ba3f533c5e",
+        "chatSessionId": "sess_53a549ca-e804-4730-9c89-4710ac64524c",
+        "timestamp": 1796246082614
+      }
+    ],
+    "1.5 Write property test for the local-time round trip": [
+      {
+        "executionId": "7d5f7eac-8534-492b-b224-d46935029136",
+        "chatSessionId": "sess_0a1de5d8-05a5-41e9-97af-7b83a600875a",
+        "timestamp": 1796246111769
+      },
+      {
+        "executionId": "7d5f7eac-8534-492b-b224-d46935029136",
+        "chatSessionId": "sess_0a1de5d8-05a5-41e9-97af-7b83a600875a",
+        "timestamp": 1796246173603
+      }
+    ],
+    "2.1 Implement `MemoryStorageAdapter`": [
+      {
+        "executionId": "24fdc396-8451-4eda-a8fb-1d7ea32c9352",
+        "chatSessionId": "sess_48391c3c-eea7-46f1-9c51-19cd060aeaa8",
+        "timestamp": 1796246198060
+      },
+      {
+        "executionId": "24fdc396-8451-4eda-a8fb-1d7ea32c9352",
+        "chatSessionId": "sess_48391c3c-eea7-46f1-9c51-19cd060aeaa8",
+        "timestamp": 1796246274939
+      }
+    ],
+    "2.2 Write the Storage_Port contract suite": [
+      {
+        "executionId": "fd18d7e3-d026-4321-9dba-e7ffca5489aa",
+        "chatSessionId": "sess_b24a9385-0cc7-4d96-94e4-c37cac004b5a",
+        "timestamp": 1796246324340
+      },
+      {
+        "executionId": "fd18d7e3-d026-4321-9dba-e7ffca5489aa",
+        "chatSessionId": "sess_b24a9385-0cc7-4d96-94e4-c37cac004b5a",
+        "timestamp": 1796246753449
+      }
+    ],
+    "2.3 Write property test for concurrent claims": [
+      {
+        "executionId": "b4b40649-d564-46d1-b81a-ce72c0ff5493",
+        "chatSessionId": "sess_ee08cdb3-dbc5-4694-ae78-91672b178cfb",
+        "timestamp": 1796246796091
+      },
+      {
+        "executionId": "b4b40649-d564-46d1-b81a-ce72c0ff5493",
+        "chatSessionId": "sess_ee08cdb3-dbc5-4694-ae78-91672b178cfb",
+        "timestamp": 1796246924415
+      }
+    ],
+    "2.4 Implement `ConsoleEmailAdapter`": [
+      {
+        "executionId": "7e531c31-495c-4608-95cd-a00bdd75d80d",
+        "chatSessionId": "sess_9709a661-2ed3-4327-a409-fcf6d3501707",
+        "timestamp": 1796247212511
+      },
+      {
+        "executionId": "7e531c31-495c-4608-95cd-a00bdd75d80d",
+        "chatSessionId": "sess_9709a661-2ed3-4327-a409-fcf6d3501707",
+        "timestamp": 1796247264727
+      }
+    ],
+    "2. Local adapters and the Storage_Port contract suite": [
+      {
+        "executionId": "7e531c31-495c-4608-95cd-a00bdd75d80d",
+        "chatSessionId": "sess_9709a661-2ed3-4327-a409-fcf6d3501707",
+        "timestamp": 1796247264776
+      }
+    ],
+    "2.5 Write unit tests for the console adapter": [
+      {
+        "executionId": "04fadc2d-6d13-4acb-8aac-11c798fa0e95",
+        "chatSessionId": "sess_6dab9afd-3641-43fe-87ec-ddb95b7da8e2",
+        "timestamp": 1796247305860
+      },
+      {
+        "executionId": "04fadc2d-6d13-4acb-8aac-11c798fa0e95",
+        "chatSessionId": "sess_6dab9afd-3641-43fe-87ec-ddb95b7da8e2",
+        "timestamp": 1796247342680
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ca3dd9aa-d972-4888-981c-674e1cb0abc5",
+        "chatSessionId": "sess_8da91215-e28f-45a1-93c3-45036c95d46a",
+        "timestamp": 1796247361779
+      },
+      {
+        "executionId": "ca3dd9aa-d972-4888-981c-674e1cb0abc5",
+        "chatSessionId": "sess_8da91215-e28f-45a1-93c3-45036c95d46a",
+        "timestamp": 1796247673830
+      }
+    ],
+    "4.1 Implement catalog and configuration loading": [
+      {
+        "executionId": "ae80494d-5ca9-44c6-b624-ecd2d6992e8d",
+        "chatSessionId": "sess_42c5631b-900c-48c4-a9c7-96714fb9b7b0",
+        "timestamp": 1796247724746
+      },
+      {
+        "executionId": "ae80494d-5ca9-44c6-b624-ecd2d6992e8d",
+        "chatSessionId": "sess_42c5631b-900c-48c4-a9c7-96714fb9b7b0",
+        "timestamp": 1796247787418
+      }
+    ],
+    "4.2 Write unit tests for configuration boundaries": [
+      {
+        "executionId": "f9223d6d-04ae-430f-b275-f2998aa6f073",
+        "chatSessionId": "sess_b233df41-d16d-4f8f-bcac-de9ee49f3e28",
+        "timestamp": 1796247890868
+      },
+      {
+        "executionId": "f9223d6d-04ae-430f-b275-f2998aa6f073",
+        "chatSessionId": "sess_b233df41-d16d-4f8f-bcac-de9ee49f3e28",
+        "timestamp": 1796247944839
+      }
+    ],
+    "4.3 Implement input validation helpers": [
+      {
+        "executionId": "484f2367-5157-4ee0-9de6-918f77507cf1",
+        "chatSessionId": "sess_f7ac11fa-10bf-4130-8da4-83cd70be68b4",
+        "timestamp": 1796248036612
+      },
+      {
+        "executionId": "484f2367-5157-4ee0-9de6-918f77507cf1",
+        "chatSessionId": "sess_f7ac11fa-10bf-4130-8da4-83cd70be68b4",
+        "timestamp": 1796248286853
+      }
+    ],
+    "4.4 Implement secrets handling": [
+      {
+        "executionId": "aac2e0d8-2fca-4682-bd31-398142ac4749",
+        "chatSessionId": "sess_810ffaf4-eee2-4bf2-847a-f614fc922c97",
+        "timestamp": 1796248688203
+      },
+      {
+        "executionId": "aac2e0d8-2fca-4682-bd31-398142ac4749",
+        "chatSessionId": "sess_810ffaf4-eee2-4bf2-847a-f614fc922c97",
+        "timestamp": 1796248753602
+      }
+    ],
+    "4.5 Implement idempotency handling": [
+      {
+        "executionId": "794a74a3-4139-479d-92c0-18daa59bfc18",
+        "chatSessionId": "sess_d8b4a4fc-b0c5-48f8-87c3-995ff889b291",
+        "timestamp": 1796248789070
+      },
+      {
+        "executionId": "794a74a3-4139-479d-92c0-18daa59bfc18",
+        "chatSessionId": "sess_d8b4a4fc-b0c5-48f8-87c3-995ff889b291",
+        "timestamp": 1796249305406
+      }
+    ],
+    "4. Configuration, validation, secrets, and idempotency": [
+      {
+        "executionId": "794a74a3-4139-479d-92c0-18daa59bfc18",
+        "chatSessionId": "sess_d8b4a4fc-b0c5-48f8-87c3-995ff889b291",
+        "timestamp": 1796249305479
+      }
+    ],
+    "5.1 Implement availability calculation": [
+      {
+        "executionId": "c8dc89b1-f16f-4510-b0f1-452cbe04c505",
+        "chatSessionId": "sess_ff0a3cbb-7648-44d0-990e-ebe9fcc94227",
+        "timestamp": 1796249327100
+      },
+      {
+        "executionId": "c8dc89b1-f16f-4510-b0f1-452cbe04c505",
+        "chatSessionId": "sess_ff0a3cbb-7648-44d0-990e-ebe9fcc94227",
+        "timestamp": 1796249495229
+      }
+    ],
+    "5. Availability": [
+      {
+        "executionId": "c8dc89b1-f16f-4510-b0f1-452cbe04c505",
+        "chatSessionId": "sess_ff0a3cbb-7648-44d0-990e-ebe9fcc94227",
+        "timestamp": 1796249495307
+      }
+    ],
+    "5.2 Write property test for no overlap per resource": [
+      {
+        "executionId": "34b1163c-3df9-4c34-abee-6701b8846a22",
+        "chatSessionId": "sess_813ea3c4-cdb9-4e08-8c81-fa4c6d5de7ce",
+        "timestamp": 1796249522028
+      },
+      {
+        "executionId": "34b1163c-3df9-4c34-abee-6701b8846a22",
+        "chatSessionId": "sess_813ea3c4-cdb9-4e08-8c81-fa4c6d5de7ce",
+        "timestamp": 1796249587153
+      }
+    ],
+    "5.3 Write property test for slot duration across clock changes": [
+      {
+        "executionId": "46a91cfc-ca95-4b4a-ba8f-c9a72452153a",
+        "chatSessionId": "sess_7e72fe67-a9d4-41c8-aad6-c8815ff8d674",
+        "timestamp": 1796249626923
+      },
+      {
+        "executionId": "46a91cfc-ca95-4b4a-ba8f-c9a72452153a",
+        "chatSessionId": "sess_7e72fe67-a9d4-41c8-aad6-c8815ff8d674",
+        "timestamp": 1796249670822
+      }
+    ],
+    "6.1 Implement hold lifecycle": [
+      {
+        "executionId": "5b30c701-dd76-4f34-b3c9-7667007bbd32",
+        "chatSessionId": "sess_33ce8018-3077-4503-a5bf-dca48f07ecf2",
+        "timestamp": 1796249693172
+      },
+      {
+        "executionId": "5b30c701-dd76-4f34-b3c9-7667007bbd32",
+        "chatSessionId": "sess_33ce8018-3077-4503-a5bf-dca48f07ecf2",
+        "timestamp": 1796249982298
+      }
+    ],
+    "6.2 Write property test for hold expiration and confirmation": [
+      {
+        "executionId": "f0ff5b8b-fe5f-43ae-a55d-e9a268bdf9f4",
+        "chatSessionId": "sess_a378c453-ae88-4ad4-b9d1-e483fd5cc4fb",
+        "timestamp": 1796250013721
+      },
+      {
+        "executionId": "f0ff5b8b-fe5f-43ae-a55d-e9a268bdf9f4",
+        "chatSessionId": "sess_a378c453-ae88-4ad4-b9d1-e483fd5cc4fb",
+        "timestamp": 1796250071526
+      }
+    ],
+    "6.3 Implement direct booking, cancellation, and rescheduling": [
+      {
+        "executionId": "cfcbd4f1-21ab-4f02-a73d-c9f096f29ee2",
+        "chatSessionId": "sess_54d11252-e9bd-4dcb-a5ec-ad5976c56414",
+        "timestamp": 1796250105582
+      },
+      {
+        "executionId": "cfcbd4f1-21ab-4f02-a73d-c9f096f29ee2",
+        "chatSessionId": "sess_54d11252-e9bd-4dcb-a5ec-ad5976c56414",
+        "timestamp": 1796250531969
+      }
+    ],
+    "6. Holds, confirmation, bookings, cancellation, and rescheduling": [
+      {
+        "executionId": "cfcbd4f1-21ab-4f02-a73d-c9f096f29ee2",
+        "chatSessionId": "sess_54d11252-e9bd-4dcb-a5ec-ad5976c56414",
+        "timestamp": 1796250532033
+      }
+    ],
+    "6.4 Write property test for cancellation freeing capacity": [
+      {
+        "executionId": "930dae24-5dd1-48a1-9e6c-658b21e7736d",
+        "chatSessionId": "sess_15743af8-5762-4f33-9463-4dde22a440c6",
+        "timestamp": 1796250629365
+      },
+      {
+        "executionId": "930dae24-5dd1-48a1-9e6c-658b21e7736d",
+        "chatSessionId": "sess_15743af8-5762-4f33-9463-4dde22a440c6",
+        "timestamp": 1796250846432
+      }
+    ],
+    "6.5 Write property test for the authorization gate": [
+      {
+        "executionId": "c54768c0-bd5a-4079-b1ed-a0a43a3fc222",
+        "chatSessionId": "sess_f66a2c55-5c87-4e00-a6cf-e1b11202bbaa",
+        "timestamp": 1796251187251
+      },
+      {
+        "executionId": "c54768c0-bd5a-4079-b1ed-a0a43a3fc222",
+        "chatSessionId": "sess_f66a2c55-5c87-4e00-a6cf-e1b11202bbaa",
+        "timestamp": 1796251264023
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "55492c0d-1e8f-49e7-8302-716dad362aa3",
+        "chatSessionId": "sess_fa0ba66b-b992-492d-8f94-08a0e037d866",
+        "timestamp": 1796252254401
+      },
+      {
+        "executionId": "55492c0d-1e8f-49e7-8302-716dad362aa3",
+        "chatSessionId": "sess_fa0ba66b-b992-492d-8f94-08a0e037d866",
+        "timestamp": 1796252304125
+      }
+    ],
+    "8.1 Wire the public engine facade": [
+      {
+        "executionId": "55c2065a-07db-4c06-a261-01d4992a4ba7",
+        "chatSessionId": "sess_3aca6566-54b0-4438-a66c-66d9c1e1f0de",
+        "timestamp": 1796281440310
+      },
+      {
+        "executionId": "55c2065a-07db-4c06-a261-01d4992a4ba7",
+        "chatSessionId": "sess_3aca6566-54b0-4438-a66c-66d9c1e1f0de",
+        "timestamp": 1796281628680
+      }
+    ],
+    "8.2 Add ESLint architecture checks": [
+      {
+        "executionId": "808cbb90-a05d-4a30-9065-86461009003a",
+        "chatSessionId": "sess_923f69f3-3dd2-404b-b033-b036bc117ad7",
+        "timestamp": 1796281649626
+      },
+      {
+        "executionId": "808cbb90-a05d-4a30-9065-86461009003a",
+        "chatSessionId": "sess_923f69f3-3dd2-404b-b033-b036bc117ad7",
+        "timestamp": 1796281725498
+      }
+    ],
+    "8. Engine facade, architecture checks, and cross-cutting tests": [
+      {
+        "executionId": "808cbb90-a05d-4a30-9065-86461009003a",
+        "chatSessionId": "sess_923f69f3-3dd2-404b-b033-b036bc117ad7",
+        "timestamp": 1796281725543
+      }
+    ],
+    "8.3 Write an automated test for the architecture rules": [
+      {
+        "executionId": "aa76c5e4-5f70-4ce3-bed6-68c9be95e840",
+        "chatSessionId": "sess_a7e7168a-8b63-4c5c-89b6-6adc05ae33f2",
+        "timestamp": 1796281757362
+      },
+      {
+        "executionId": "aa76c5e4-5f70-4ce3-bed6-68c9be95e840",
+        "chatSessionId": "sess_a7e7168a-8b63-4c5c-89b6-6adc05ae33f2",
+        "timestamp": 1796281793999
+      }
+    ],
+    "8.4 Write property test for idempotent retries": [
+      {
+        "executionId": "4ff96a43-ae5f-460e-9c7d-98c2acadfefb",
+        "chatSessionId": "sess_122dbc27-bc5d-49d5-bc7c-92586706e80b",
+        "timestamp": 1796281903472
+      },
+      {
+        "executionId": "4ff96a43-ae5f-460e-9c7d-98c2acadfefb",
+        "chatSessionId": "sess_122dbc27-bc5d-49d5-bc7c-92586706e80b",
+        "timestamp": 1796282511887
+      }
+    ],
+    "8.5 Write property test for secret and PII non-leakage": [
+      {
+        "executionId": "bef52b14-6d84-4558-aea6-688e09524848",
+        "chatSessionId": "sess_81dea547-9654-4c4b-9041-33fcab09ec9d",
+        "timestamp": 1796291203094
+      },
+      {
+        "executionId": "bef52b14-6d84-4558-aea6-688e09524848",
+        "chatSessionId": "sess_81dea547-9654-4c4b-9041-33fcab09ec9d",
+        "timestamp": 1796291464373
+      },
+      {
+        "executionId": "097682bc-8725-42f3-a555-fa483d4c75c2",
+        "chatSessionId": "sess_92256485-f2ac-4b66-abc4-07e6a398e79d",
+        "timestamp": 1796291471716
+      },
+      {
+        "executionId": "b8b0b55a-eeb9-4d85-83ae-6ee374da8f7f",
+        "chatSessionId": "sess_81dea547-9654-4c4b-9041-33fcab09ec9d",
+        "timestamp": 1796291795614
+      }
+    ],
+    "8.6 Write property test for nonexistent and ambiguous local times": [
+      {
+        "executionId": "f986f035-d13a-4839-88f6-b9164bcb43d1",
+        "chatSessionId": "sess_eecddeeb-c0ff-4561-aee7-053da7eaca99",
+        "timestamp": 1796291859187
+      },
+      {
+        "executionId": "f986f035-d13a-4839-88f6-b9164bcb43d1",
+        "chatSessionId": "sess_eecddeeb-c0ff-4561-aee7-053da7eaca99",
+        "timestamp": 1796292090464
+      }
+    ],
+    "8.7 Write property test for validation without state mutation": [
+      {
+        "executionId": "2af98b0e-1981-40dd-9ea5-cc450b16d690",
+        "chatSessionId": "sess_16d0ef31-cba7-489b-95c8-2a037a004fb3",
+        "timestamp": 1796292209187
+      },
+      {
+        "executionId": "2af98b0e-1981-40dd-9ea5-cc450b16d690",
+        "chatSessionId": "sess_16d0ef31-cba7-489b-95c8-2a037a004fb3",
+        "timestamp": 1796292796586
+      }
+    ],
+    "8.8 Write unit tests for clock and time-zone independence": [
+      {
+        "executionId": "75c61fb8-e5b3-4d52-a404-c7618361fe6c",
+        "chatSessionId": "sess_bee41488-75f4-4a61-8bbd-fa0fc686fc66",
+        "timestamp": 1796293133759
+      },
+      {
+        "executionId": "75c61fb8-e5b3-4d52-a404-c7618361fe6c",
+        "chatSessionId": "sess_bee41488-75f4-4a61-8bbd-fa0fc686fc66",
+        "timestamp": 1796293260737
+      }
+    ],
+    "9. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "8a28a528-e7a2-490f-babd-a2a6a10594e2",
+        "chatSessionId": "sess_7b3b1ef7-fa58-4fbc-9b35-151a141e07c3",
+        "timestamp": 1796294458270
+      },
+      {
+        "executionId": "8a28a528-e7a2-490f-babd-a2a6a10594e2",
+        "chatSessionId": "sess_7b3b1ef7-fa58-4fbc-9b35-151a141e07c3",
+        "timestamp": 1796295086014
+      },
+      {
+        "executionId": "e8ff7a98-14a2-4026-b78d-52411d85fac6",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796301707540
+      },
+      {
+        "executionId": "e8ff7a98-14a2-4026-b78d-52411d85fac6",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796302663614
+      },
+      {
+        "executionId": "91f52795-b278-4093-a7ed-3dc8e97f8790",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796303088087
+      },
+      {
+        "executionId": "91f52795-b278-4093-a7ed-3dc8e97f8790",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796303131241
+      }
+    ]
+  }
+}

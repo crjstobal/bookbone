@@ -64,7 +64,7 @@ Constraint on scope: no task in this plan may modify `examples/barbershop/packag
     - Mirror the consultant's import allow-list and forbidden-import checks; extend the forbidden-import pattern to flag any import from `examples/barbershop` or `examples/consultant`; assert the package declares only `@bookbone/core` as a dependency.
     - _Requirements: 4.3, 5.1, 5.2_
 
-- [-] 7. Checkpoint — ensure demo flow and architecture tests pass
+- [x] 7. Checkpoint — ensure demo flow and architecture tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 8. Documentation

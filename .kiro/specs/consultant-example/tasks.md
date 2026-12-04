@@ -76,7 +76,7 @@ Builds `examples/consultant` (TypeScript, `@bookbone/example-consultant`) mirror
     - Add an `[Unreleased]` entry for the consultant example; link both `examples/barbershop` and `examples/consultant` from the root README as the two example applications.
     - _Requirements: 5.5_
 
-- [-] 10. Final checkpoint — ensure all tests pass
+- [x] 10. Final checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

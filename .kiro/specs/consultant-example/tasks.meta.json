@@ -1,0 +1,288 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold the package and clock/email helpers": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015472
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412022258
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412063905
+      }
+    ],
+    "2.1 Create `src/presentation.ts`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015517
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412069097
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412096969
+      }
+    ],
+    "2.2 Create `src/bookbone.config.ts`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015552
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412103759
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412345195
+      }
+    ],
+    "3.1 Create `src/runtime.ts`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015576
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412350294
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412437040
+      }
+    ],
+    "4.1 Create `src/seed.ts`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015601
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412437875
+      }
+    ],
+    "5. Checkpoint — ensure configuration and seed tests pass": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015626
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412444147
+      }
+    ],
+    "6.1 Create `src/demo-flow.ts`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015674
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412447300
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412572525
+      }
+    ],
+    "6.2 Create `src/demo.ts`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015697
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412572653
+      }
+    ],
+    "7. Checkpoint — ensure demo flow tests pass": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015721
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412572939
+      }
+    ],
+    "8.1 Create `test/architecture.test.ts`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015753
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412579032
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412741615
+      }
+    ],
+    "8.2 Wire the root `package.json`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015777
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412741831
+      }
+    ],
+    "9.1 Write `examples/consultant/README.md`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015800
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412745431
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412801207
+      }
+    ],
+    "9.2 Update `CHANGELOG.md` and the root `README.md`": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015851
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412746184
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412801339
+      }
+    ],
+    "10. Final checkpoint — ensure all tests pass": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412015873
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412990055
+      },
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796413144734
+      }
+    ],
+    "2. Presentation, branding and engine configuration": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412345222
+      }
+    ],
+    "2.3 Write unit tests for the configuration": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412345301
+      }
+    ],
+    "3. Runtime wiring": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412437086
+      }
+    ],
+    "3.2 Write a unit test for the runtime": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412437173
+      }
+    ],
+    "4. Seed data": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412437899
+      }
+    ],
+    "4.2 Write unit tests for the seed": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412438513
+      }
+    ],
+    "6. Demo flow and CLI": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412572740
+      }
+    ],
+    "6.3 Write unit tests for the demo flow": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412572854
+      }
+    ],
+    "8. Architecture test and root wiring": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412741926
+      }
+    ],
+    "9. Documentation": [
+      {
+        "executionId": "fee442b0-23ac-4cda-863b-3ce8d9d385e4",
+        "chatSessionId": "sess_f624c8de-11d8-46a7-8f1f-089cd25c94d7",
+        "timestamp": 1796412801418
+      }
+    ]
+  }
+}
