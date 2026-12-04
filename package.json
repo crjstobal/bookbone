@@ -21,7 +21,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "dev": "tsx examples/barbershop/src/demo.ts",
-    "demo:barbershop": "tsx examples/barbershop/src/demo.ts"
+    "demo:barbershop": "tsx examples/barbershop/src/demo.ts",
+    "mcp:barbershop": "tsx packages/mcp/bin/server.ts --config examples/barbershop/src/bookbone.config.ts --seed examples/barbershop/src/seed.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -16,3 +16,4 @@ Short records of decisions that are hard to reverse. Each file has Status, Conte
 | [0010](0010-defer-sms-and-oauth.md)                 | SMS and OAuth are deferred past v1                           | Accepted |
 | [0011](0011-temporal-polyfill-for-time-handling.md) | Use temporal-polyfill behind an internal time module         | Accepted |
 | [0012](0012-tsx-for-running-typescript-examples.md) | Use tsx to run TypeScript examples                           | Accepted |
+| [0013](0013-mcp-typescript-sdk-v2.md)               | MCP TypeScript SDK v2 (@modelcontextprotocol/server)         | Accepted |
