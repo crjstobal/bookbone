@@ -17,7 +17,8 @@ import type {
 export interface ServicePresentation {
   readonly displayName: string;
   readonly shortDescription: string;
-  readonly displayPrice: { readonly amount: number; readonly currency: string };
+  /** Optional: a business with no prices (the restaurant) leaves it out. */
+  readonly displayPrice?: { readonly amount: number; readonly currency: string };
 }
 
 export interface StaffPresentation {

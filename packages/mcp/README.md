@@ -55,14 +55,14 @@ This starts the six customer tools only. The demo emails, including the confirma
 
 ### Public tools (always available)
 
-| Tool                 | What it does                                                                                                      |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `list_services`      | Lists services (duration, buffer, eligible staff, display name and price) and staff, plus the business time zone. |
-| `get_availability`   | Finds free slots for one to ten services between two local dates (at most 31 days). Takes an optional `limit`.    |
-| `create_booking`     | Reserves a slot as a **hold**. It does not confirm anything.                                                      |
-| `confirm_booking`    | Confirms a hold with the confirmation code the customer received by email.                                        |
-| `cancel_booking`     | Cancels a hold (with the confirmation code) or a booking (with the management token).                             |
-| `reschedule_booking` | Moves a confirmed booking to a new start time, using the management token.                                        |
+| Tool                 | What it does                                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_services`      | Lists services (duration, buffer, eligible staff, display name and, when the business shows one, price) and staff, plus the business time zone. |
+| `get_availability`   | Finds free slots for one to ten services between two local dates (at most 31 days). Takes an optional `limit`.                                  |
+| `create_booking`     | Reserves a slot as a **hold**. It does not confirm anything.                                                                                    |
+| `confirm_booking`    | Confirms a hold with the confirmation code the customer received by email.                                                                      |
+| `cancel_booking`     | Cancels a hold (with the confirmation code) or a booking (with the management token).                                                           |
+| `reschedule_booking` | Moves a confirmed booking to a new start time, using the management token.                                                                      |
 
 ### Owner tools (only when `BOOKBONE_OWNER_API_KEY` is set)
 

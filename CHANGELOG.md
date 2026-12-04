@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- `list_services` and the MCP presentation type treat `displayPrice` as optional, so a business without prices (the restaurant example) lists and books cleanly.
 - Core: `confirmHold`, `cancelHold`, `cancelBooking` and `reschedule` now check the credential before the id or status. Callers without a valid Owner_Credential get the same `UNAUTHORIZED` for unknown ids and for confirmed, cancelled or spent holds and bookings, so neither the id nor its status is revealed. An expired hold is only reported to the holder of the correct code. The owner credential still gets the specific not-found or wrong-state error. Failed attempts are still counted only for real, active holds.
 
 ### Changed
