@@ -196,7 +196,7 @@ Every fast-check correctness property from the design is its own sub-task, place
     - Add `packages/core/src/engine.clock.test.ts`: a fake clock advancing without real waits, a failing clock leaving state unchanged with no fallback, and identical results for lead time, expiry, and deadline when run with `TZ` set to `UTC`, `Europe/Madrid`, and `Pacific/Kiritimati`.
     - _Requirements: 15.10, 17.2, 17.3, 17.4, 17.5, 17.6_
 
-- [-] 9. Final checkpoint - Ensure all tests pass
+- [x] 9. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

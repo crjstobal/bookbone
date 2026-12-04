@@ -114,7 +114,7 @@ The two fast-check properties from the design are their own sub-tasks, placed ne
     - Add a link to `examples/barbershop/README.md` in the root `README.md`.
     - _Requirements: 10.7_
 
-- [-] 9. Final checkpoint - Ensure all tests pass
+- [x] 9. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
   - Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run format:check` from the root, run `npm run dev` once to confirm exit code 0, and confirm `git status` shows no change under `packages/core`.
   - _Requirements: 1.6, 8.3, 9.12_
