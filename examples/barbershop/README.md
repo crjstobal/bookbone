@@ -23,21 +23,24 @@ The demo walks the customer journey in eight numbered steps and exits with code 
 
 Excerpt of the real output. Hold identifiers, confirmation codes and management tokens are random and differ on each run.
 
-A hold does not book anything. The customer's code arrives by email (printed by the console email adapter), and only that code turns the hold into a confirmed booking:
+A hold does not book anything. The customer's code arrives by email, and only that code turns the hold into a confirmed booking. The demo prints each step's result and, indented under it, the emails that step sent. The seed appointments send emails too, but the demo does not print them; step 1 shows only their count.
 
 ```text
-[email] To: gael.ficticio@example.com
-[email] Subject: Your confirmation code
-[email] Body:
-Your confirmation code is NVJWK8G2. Use it before 2026-12-07T09:15:00Z to confirm your appointment.
-...
 OK  3. Create a hold on the first slot
 Hold: 9c1053ba157100bed02c986c8b73ebf9 (held)
 Expires at: 2026-12-07T09:15:00Z
 Slot: 09:30 Europe/Madrid | 2026-12-09T08:30:00Z | Marco
+    [email] To: gael.ficticio@example.com
+    [email] Subject: Your confirmation code
+    [email] Body:
+    Your confirmation code is NVJWK8G2. Use it before 2026-12-07T09:15:00Z to confirm your appointment.
 OK  4. Confirm the hold with the emailed code
 Booking: 9c1053ba157100bed02c986c8b73ebf9 (confirmed)
 Management_Token: Z26Dl9TD29vZRvf4Du0moKq7Kv3Lw2GZLCxGqvN6t-I (shown for the demo only)
+    [email] To: gael.ficticio@example.com
+    [email] Subject: Your appointment is confirmed
+    [email] Body:
+    Your appointment 9c1053ba157100bed02c986c8b73ebf9 is confirmed for 2026-12-09T08:30:00Z.
 ```
 
 Availability respects the shop calendar. Monday is closed and 2026-12-08 is a configured holiday:

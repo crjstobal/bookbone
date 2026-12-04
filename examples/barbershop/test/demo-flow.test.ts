@@ -11,6 +11,7 @@ const BEARD_TRIM = 'beard-trim' as ServiceId;
 const MARCO = 'marco' as StaffMemberId;
 
 const CUSTOMER = { name: 'Test Cliente', email: 'test.cliente@example.com' };
+const DEMO_EMAIL = 'gael.ficticio@example.com';
 const OTHER_CUSTOMER = { name: 'Otro Cliente', email: 'otro.cliente@example.com' };
 
 /** A runtime with the config loaded and the seed appointments booked. */
@@ -263,6 +264,24 @@ describe('runDemoFlow', () => {
     expect(text).not.toContain(runtime.ownerCredential);
   });
 
+  it('attributes to each step only the emails it sent, and none for the seed appointments', async () => {
+    const runtime = createLocalRuntime({ quietEmail: true });
+    const report = await runDemoFlow(runtime);
+    expect(report.allOk).toBe(true);
+    const counts = report.steps.map((s) => s.emails.length);
+    expect(counts[0]).toBe(0);
+    expect(counts[1]).toBe(0);
+    expect(counts[2]).toBe(1);
+    expect(counts[7]).toBe(0);
+    const attributed = report.steps.flatMap((s) => s.emails);
+    expect(attributed.length).toBeGreaterThan(0);
+    const seedCount = runtime.capturingEmail.messages.length - attributed.length;
+    expect(seedCount).toBeGreaterThan(0);
+    expect(attributed.map((m) => m.sentAt)).toEqual(
+      runtime.capturingEmail.messages.slice(seedCount).map((m) => m.sentAt),
+    );
+    expect(report.steps[2]?.emails[0]?.to).toBe(DEMO_EMAIL);
+  });
   it('is deterministic under the fixed clock once random values are masked', async () => {
     const first = await runDemoFlow(createLocalRuntime());
     const second = await runDemoFlow(createLocalRuntime());

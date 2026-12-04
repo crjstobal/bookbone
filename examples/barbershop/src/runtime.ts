@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { ConsoleEmailAdapter, MemoryStorageAdapter, createEngine } from '@bookbone/core';
-import type { BookingEngine, ClockPort } from '@bookbone/core';
+import type { BookingEngine, ClockPort, EmailPort } from '@bookbone/core';
 import { CapturingEmail } from './capturing-email.js';
 import { DEFAULT_FIXED_INSTANT, FixedClock, SystemClock } from './clocks.js';
 
@@ -13,17 +13,28 @@ export interface LocalRuntime {
   readonly ownerCredential: string;
 }
 
+/** Options for `createLocalRuntime`. */
+export interface LocalRuntimeOptions {
+  /**
+   * When true, emails are captured but not written to standard output, so the caller can
+   * print them where it wants. Default false: the core console adapter prints each email.
+   */
+  readonly quietEmail?: boolean;
+}
+const silentEmail: EmailPort = { send: () => Promise.resolve({ delivered: true }) };
 /**
  * Builds the local runtime: in-memory storage, console email (captured), and a
  * fixed clock unless `BOOKBONE_DEMO_CLOCK=system`. Opens no network connection
  * and reads no cloud credential.
  */
-export function createLocalRuntime(): LocalRuntime {
+export function createLocalRuntime(options: LocalRuntimeOptions = {}): LocalRuntime {
   const clock =
     process.env['BOOKBONE_DEMO_CLOCK'] === 'system'
       ? new SystemClock()
       : new FixedClock(DEFAULT_FIXED_INSTANT);
-  const capturingEmail = new CapturingEmail(new ConsoleEmailAdapter());
+  const capturingEmail = new CapturingEmail(
+    options.quietEmail === true ? silentEmail : new ConsoleEmailAdapter(),
+  );
   const configuredKey = process.env['BOOKBONE_OWNER_API_KEY']?.trim();
   const ownerCredential =
     configuredKey !== undefined && configuredKey !== ''

@@ -7,7 +7,7 @@ import type {
   Slot,
   StaffMemberId,
 } from '@bookbone/core';
-import { extractConfirmationCode } from './capturing-email.js';
+import { extractConfirmationCode, type CapturedMessage } from './capturing-email.js';
 import { businessName, catalogPresentation, engineConfig } from './bookbone.config.js';
 import type { LocalRuntime } from './runtime.js';
 import { seedDemo } from './seed.js';
@@ -17,8 +17,9 @@ export interface DemoStepResult {
   readonly title: string;
   readonly ok: boolean;
   readonly detail: string;
+  /** Emails the engine sent while this step ran, in send order. Empty for the seed step. */
+  readonly emails: readonly CapturedMessage[];
 }
-
 export interface DemoReport {
   readonly steps: readonly DemoStepResult[];
   readonly allOk: boolean;
@@ -161,11 +162,18 @@ export async function runDemoFlow(runtime: LocalRuntime): Promise<DemoReport> {
   const steps: DemoStepResult[] = [];
 
   const finish = (): DemoReport => ({ steps, allOk: steps.every((s) => s.ok) });
+  // Index of the first email not yet attributed to a step.
+  let emailCursor = 0;
+  const takeEmails = (): readonly CapturedMessage[] => {
+    const taken = runtime.capturingEmail.messages.slice(emailCursor);
+    emailCursor = runtime.capturingEmail.messages.length;
+    return taken;
+  };
   const pass = (title: string, lines: readonly string[]): void => {
-    steps.push({ title, ok: true, detail: lines.join('\n') });
+    steps.push({ title, ok: true, detail: lines.join('\n'), emails: takeEmails() });
   };
   const fail = (title: string, lines: readonly string[]): DemoReport => {
-    steps.push({ title, ok: false, detail: lines.join('\n') });
+    steps.push({ title, ok: false, detail: lines.join('\n'), emails: takeEmails() });
     return finish();
   };
 
@@ -177,6 +185,8 @@ export async function runDemoFlow(runtime: LocalRuntime): Promise<DemoReport> {
   const zone: string = config.businessTimeZone;
   const seeded = await seedDemo(engine, ownerCredential);
   if (!seeded.ok) return fail(t1, [describeError(seeded.error)]);
+  // The seed appointments send emails too. They are captured but not attributed to any step.
+  takeEmails();
   pass(t1, [
     `Business: ${businessName}`,
     `Time zone: ${zone}`,

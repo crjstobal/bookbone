@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
  * Thin CLI entry for the barbershop demo. It checks the Node major version against `.nvmrc`,
  * runs the demo flow and prints the report. It holds no booking logic.
  *
- * Streams: console email messages go to standard output (written by the core
- * ConsoleEmailAdapter) and engine log records go to standard error (written by the core
- * default log sink). The demo report lines go to standard output.
+ * Streams: the demo report and the emails each step sent go to standard output, the emails
+ * indented under their step in the console email format. Engine log records go to standard
+ * error (written by the core default log sink).
  */
 
 const NVMRC_URL = new URL('../../../.nvmrc', import.meta.url);
@@ -18,6 +18,12 @@ function requiredNodeMajor(): string {
   );
 }
 
+function indent(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => `    ${line}`)
+    .join('\n');
+}
 async function main(): Promise<void> {
   const required = requiredNodeMajor();
   const actual = process.versions.node.split('.')[0] ?? '';
@@ -33,10 +39,17 @@ async function main(): Promise<void> {
   const { createLocalRuntime } = await import('./runtime.js');
   const { runDemoFlow } = await import('./demo-flow.js');
 
-  const runtime = createLocalRuntime();
+  const runtime = createLocalRuntime({ quietEmail: true });
   const report = await runDemoFlow(runtime);
   for (const step of report.steps) {
-    process.stdout.write(`${step.ok ? 'OK' : 'FAIL'}  ${step.title}\n${step.detail}\n\n`);
+    process.stdout.write(`${step.ok ? 'OK' : 'FAIL'}  ${step.title}\n${step.detail}\n`);
+    for (const message of step.emails) {
+      const entry =
+        `[email] To: ${message.to}\n[email] Subject: ${message.subject}\n` +
+        `[email] Body:\n${message.body}`;
+      process.stdout.write(`${indent(entry)}\n`);
+    }
+    process.stdout.write('\n');
   }
   process.exitCode = report.allOk ? 0 : 1;
 }
